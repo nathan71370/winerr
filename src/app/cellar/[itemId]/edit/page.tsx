@@ -1,4 +1,4 @@
-import { auth } from "@/auth/config";
+import { auth } from "@/auth/session";
 import { redirect, notFound } from "next/navigation";
 import { getCellarItem } from "@/cellar/queries";
 import { EditBottleForm } from "./EditBottleForm";

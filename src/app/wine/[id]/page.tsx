@@ -1,4 +1,4 @@
-import { auth } from "@/auth/config";
+import { auth } from "@/auth/session";
 import { redirect, notFound } from "next/navigation";
 import { getWineWithBottles } from "@/cellar/queries";
 import { drinkStatus } from "@/cellar/drink-status";

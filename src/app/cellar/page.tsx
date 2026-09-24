@@ -1,4 +1,5 @@
-import { auth, signOut } from "@/auth/config";
+import { auth } from "@/auth/session";
+import { logoutUrl } from "limperiam-auth-client";
 import { redirect } from "next/navigation";
 import { listCellar } from "@/cellar/queries";
 import { deleteBottleAction, markDrunkAction } from "@/cellar/actions";
@@ -46,7 +47,10 @@ export default async function CellarPage({
           <a href="/settings" style={{ fontSize: "var(--t-small)" }}>Réglages</a>
           <a href="/cave" style={{ fontSize: "var(--t-small)" }}>Ma cave (3D)</a>
           <a href="/cellar/add" style={{ fontSize: "var(--t-small)" }}>+ Ajouter</a>
-          <form action={async () => { "use server"; await signOut({ redirectTo: "/login" }); }}>
+          {/* POST to limperiam-auth, never a link: its logout route refuses GET
+              so that an <img> on a third-party site can't sign people out of
+              every *.limperiam.com app. */}
+          <form method="post" action={logoutUrl()}>
             <button style={{ background: "none", border: "none", color: "var(--ink-mute)", cursor: "pointer", fontSize: "var(--t-small)" }}>Déconnexion</button>
           </form>
         </div>

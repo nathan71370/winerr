@@ -1,6 +1,6 @@
 "use server";
 
-import { auth } from "@/auth/config";
+import { auth } from "@/auth/session";
 import { searchWines } from "@/cellar/queries";
 
 export async function searchWinesAction(query: string) {

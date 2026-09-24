@@ -3,7 +3,7 @@
 Self-hosted wine-cellar tracking web app.
 
 ## Stack
-Next.js 16 (App Router, standalone) · PostgreSQL · Drizzle ORM · Auth.js · Vitest. Package manager: **pnpm**.
+Next.js 16 (App Router, standalone) · PostgreSQL · Drizzle ORM · limperiam-auth (SSO) · Vitest. Package manager: **pnpm**.
 
 ## Develop
 ```bash
@@ -27,7 +27,9 @@ Migrations run automatically on server boot (`src/instrumentation.ts`), so a fre
 Photo label identification, web enrichment, drink-window estimates and market
 quotes run on **each user's own API keys**, configured in the app under
 **Réglages** (`/settings`) — not via environment variables. Keys are stored
-encrypted (AES-256-GCM derived from `AUTH_SECRET`).
+encrypted (AES-256-GCM derived from `AUTH_SECRET`). **Keep `AUTH_SECRET` unchanged
+across deployments**: it no longer signs sessions, but changing it makes every
+stored key undecryptable.
 
 - **Provider — Mistral (free, recommended in the EU):** get a free key at
   [console.mistral.ai](https://console.mistral.ai) (no card). Gemini is also
@@ -43,7 +45,31 @@ a quote for a wine, every holder sees it. The background price refresher sweeps
 per user, quoting each user's in-cellar wines with their own keys
 (`PRICE_REFRESH_DAYS`, default 30, stays a global env setting).
 
-## Registration whitelist (optional)
-Set `REGISTER_EMAIL_WHITELIST` (comma-separated emails) to restrict who can
-create an account. Unset or empty = open registration. Existing accounts and
-login are never affected.
+## Sign-in (limperiam-auth)
+There are no accounts, passwords or registration in winerr any more: sign-in is
+delegated to **limperiam-auth** (`auth.limperiam.com`), the single sign-on
+shared by every `*.limperiam.com` app, through
+[limperiam-auth-client](https://github.com/nathan71370/limperiam-auth-client).
+
+- Access is granted from the SSO's `/admin`: the catalogue card with slug
+  `winerr` (or `AUTH_APP_SLUG`) must be opened to the person's groups. Admins
+  always get in; everyone else lands on `/forbidden` until then.
+- Existing accounts are matched by email (case-insensitive), so every cellar,
+  cave, review and AI setting keeps its owner. The display name is the SSO
+  pseudo. `users.password_hash` is simply no longer used.
+- If limperiam-auth doesn't answer, pages redirect to `/auth-error` rather than
+  to a sign-in page served by the service that is down.
+
+| Variable | Default | Role |
+|---|---|---|
+| `AUTH_INTERNAL_URL` | `http://limperiam-auth:3000` | Session checks, over the `traefik` Docker network |
+| `AUTH_PUBLIC_URL` | `https://auth.limperiam.com` | Sign-in / sign-out, browser side. Must be https (Secure cookie) |
+| `AUTH_APP_SLUG` | `winerr` | This app's slug in the SSO catalogue |
+| `AUTH_SECRET` | — (required) | Encryption key of the per-user AI settings — see above |
+
+`AUTH_TRUST_HOST` and `REGISTER_EMAIL_WHITELIST` are no longer used.
+
+Installing: `limperiam-auth-client` comes from its Git repository and is
+compiled at install time — `pnpm-workspace.yaml` lists it under
+`onlyBuiltDependencies`, without which pnpm 10 skips that step and the package
+installs empty.

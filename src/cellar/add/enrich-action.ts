@@ -1,6 +1,6 @@
 "use server";
 
-import { auth } from "@/auth/config";
+import { auth } from "@/auth/session";
 import { enrichWine } from "@/ai/enrich";
 import { getUserAIConfig } from "@/settings/queries";
 import { hasQuoteKeys } from "@/price/service";

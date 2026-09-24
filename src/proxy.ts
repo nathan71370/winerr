@@ -1,14 +1,28 @@
-import { auth } from "@/auth/config";
+import { NextResponse, type NextRequest } from "next/server";
+// From the PACKAGE, not `@/auth/session`: that module imports `next/headers`,
+// which a proxy may not.
+import { SESSION_COOKIE, loginUrl } from "limperiam-auth-client";
 
-export default auth((req) => {
-  const isAuthed = !!req.auth;
-  const isProtected = req.nextUrl.pathname.startsWith("/cellar");
-  if (isProtected && !isAuthed) {
-    const url = new URL("/login", req.nextUrl.origin);
-    return Response.redirect(url);
-  }
-});
+/**
+ * Convenience, not authorization: without a session cookie, go straight to
+ * limperiam-auth's sign-in, coming back to the page asked for. The real check
+ * — valid token, app open to the person's groups — is `auth()` in every page
+ * and action.
+ *
+ * The return address comes from the `Host` header, never from the request
+ * URL, which is `0.0.0.0:3000` inside the container.
+ */
+export function proxy(request: NextRequest) {
+  if (request.cookies.get(SESSION_COOKIE)?.value) return NextResponse.next();
+  const host = request.headers.get("host") ?? "winerr.limperiam.com";
+  const back = `https://${host}${request.nextUrl.pathname}${request.nextUrl.search}`;
+  return NextResponse.redirect(loginUrl(back));
+}
 
 export const config = {
-  matcher: ["/cellar/:path*"],
+  // Every page, except where one lands when getting a session is impossible
+  // (`/auth-error`, `/forbidden`), `/login` itself, and `api/` — whose routes
+  // answer 401 in JSON rather than being redirected to an HTML page. Anchored
+  // literals (`(?:/|$)`) so a future `/loginfo` isn't excluded by accident.
+  matcher: ["/((?!(?:login|auth-error|forbidden|api)(?:/|$)|_next/static|_next/image|favicon.ico).*)"],
 };

@@ -1,6 +1,6 @@
 "use server";
 
-import { auth } from "@/auth/config";
+import { auth } from "@/auth/session";
 import { getAIProvider } from "@/ai";
 import { getUserAIConfig } from "@/settings/queries";
 import type { LabelExtraction } from "@/ai/types";
