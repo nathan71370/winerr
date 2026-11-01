@@ -24,5 +24,8 @@ export const config = {
   // (`/auth-error`, `/forbidden`), `/login` itself, and `api/` — whose routes
   // answer 401 in JSON rather than being redirected to an HTML page. Anchored
   // literals (`(?:/|$)`) so a future `/loginfo` isn't excluded by accident.
-  matcher: ["/((?!(?:login|auth-error|forbidden|api)(?:/|$)|_next/static|_next/image|favicon.ico).*)"],
+  // Fichiers de la PWA (manifest, service worker, icônes, page hors-ligne) :
+  // lisibles sans session. Le navigateur peut les récupérer sans cookies, une
+  // redirection vers le login ferait échouer l'installation. Rien de sensible.
+  matcher: ["/((?!(?:login|auth-error|forbidden|api)(?:/|$)|_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|offline.html|icons/).*)"],
 };
