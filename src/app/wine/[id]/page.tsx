@@ -30,8 +30,8 @@ export default async function WinePage({ params }: { params: Promise<{ id: strin
   const fmtEur = (n: number) => `${n.toLocaleString("fr-FR", { maximumFractionDigits: n < 100 ? 2 : 0 })} €`;
 
   return (
-    <main style={{ maxWidth: 640, margin: "0 auto", padding: "var(--s-7) var(--s-5)" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+    <main className="page" style={{ maxWidth: 640 }}>
+      <div className="page-header">
         <a href="/cellar" style={{ fontSize: "var(--t-small)" }}>← Ma cave</a>
         <a href={`/cave?wine=${wine.id}`} style={{ fontSize: "var(--t-small)", color: "var(--accent-deep)" }}>Localiser dans ma cave</a>
       </div>

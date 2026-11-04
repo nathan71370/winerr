@@ -36,7 +36,7 @@ export function CaveBoard({
       <style>{`@keyframes cavePulse {0%,100%{opacity:.55}50%{opacity:1}} .cave-glow{animation:cavePulse 1.4s ease-in-out infinite}`}</style>
 
       {locate && (
-        <div style={{ display: "flex", alignItems: "center", gap: "var(--s-3)", background: "var(--ink)", color: "var(--cream)", borderRadius: "var(--radius)", padding: "var(--s-3) var(--s-4)", marginBottom: "var(--s-4)" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--s-1) var(--s-3)", background: "var(--ink)", color: "var(--cream)", borderRadius: "var(--radius)", padding: "var(--s-3) var(--s-4)", marginBottom: "var(--s-4)" }}>
           <b style={{ fontSize: "var(--t-body)" }}>{locate.wineLabel}</b>
           <span style={{ marginLeft: "auto", fontSize: "var(--t-small)", color: "var(--accent)" }}>
             {highlight.length > 0 ? `${highlight.length} compartiment(s)` : "aucune bouteille rangée"}
@@ -44,8 +44,10 @@ export function CaveBoard({
         </div>
       )}
 
-      <div style={{ overflow: "auto", border: "1px solid var(--line)", borderRadius: "var(--radius)", background: "var(--cream-deep)" }}>
-        <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} style={{ maxWidth: "100%", display: "block" }}>
+      {/* Scales down to fit the screen, but never below 80 % — past that the
+          compartments get too small to tap and the board scrolls instead. */}
+      <div className="cave-board" style={{ overflow: "auto", WebkitOverflowScrolling: "touch", border: "1px solid var(--line)", borderRadius: "var(--radius)", background: "var(--cream-deep)" }}>
+        <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} style={{ minWidth: Math.round(width * 0.8) }}>
           {units.map((u) => {
             const origin = projectUnit(u.gridX, u.gridY, rows);
             const unit: Unit = { kind: u.kind, cols: u.cols, rows: u.rows };
@@ -122,7 +124,7 @@ export function CaveBoard({
             ))}
           </div>
         )}
-        <p style={{ fontSize: "var(--t-meta)", color: "var(--ink-mute)", marginTop: "var(--s-2)" }}>Clique un compartiment pour y déposer une bouteille.</p>
+        <p style={{ fontSize: "var(--t-meta)", color: "var(--ink-mute)", marginTop: "var(--s-2)" }}>Touche un compartiment pour voir son contenu ou y déposer une bouteille.</p>
       </div>
     </div>
   );
@@ -136,10 +138,13 @@ function CompartmentPanel({
 }) {
   const placeable = tray.filter((t) => t.unplaced > 0);
   return (
-    <div style={{ marginTop: "var(--s-4)", background: "var(--card)", border: "1px solid var(--line)", borderRadius: "var(--radius)", padding: "var(--s-4)" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+    <>
+    {/* phones only (CSS): dims the board behind the bottom sheet, tap to close */}
+    <div className="sheet-backdrop" onClick={onClose} aria-hidden />
+    <div className="sheet" role="dialog" aria-label={`${unitName} · ${compartment}`} style={{ marginTop: "var(--s-4)", background: "var(--card)", border: "1px solid var(--line)", borderRadius: "var(--radius)", padding: "var(--s-4)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "var(--s-3)" }}>
         <b style={{ fontFamily: "var(--serif)", fontSize: "var(--t-h3)" }}>{unitName} · {compartment}</b>
-        <button onClick={onClose} style={{ background: "none", border: "none", color: "var(--ink-mute)", cursor: "pointer", fontSize: "var(--t-small)" }}>Fermer</button>
+        <button onClick={onClose} className="tap" style={{ background: "none", border: "none", color: "var(--ink-mute)", cursor: "pointer", fontSize: "var(--t-small)" }}>Fermer</button>
       </div>
 
       {rows.length === 0 ? (
@@ -147,11 +152,11 @@ function CompartmentPanel({
       ) : (
         <ul style={{ listStyle: "none", display: "grid", gap: "var(--s-2)", marginTop: "var(--s-3)" }}>
           {rows.map((r) => (
-            <li key={r.itemId} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "var(--t-small)" }}>
-              <span>{label(r)} <b>×{r.quantity}</b></span>
+            <li key={r.itemId} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--s-3)", fontSize: "var(--t-small)" }}>
+              <span style={{ minWidth: 0 }}>{label(r)} <b>×{r.quantity}</b></span>
               <form action={unplaceAction}>
                 <input type="hidden" name="placementId" value={r.placementId} />
-                <button style={{ background: "none", border: "1px solid var(--line)", borderRadius: "var(--radius-pill)", padding: "2px 10px", fontSize: "var(--t-meta)", color: "var(--warn)", cursor: "pointer" }}>Retirer</button>
+                <button className="tap" style={{ background: "none", border: "1px solid var(--line)", borderRadius: "var(--radius-pill)", padding: "2px 10px", fontSize: "var(--t-meta)", color: "var(--warn)", cursor: "pointer" }}>Retirer</button>
               </form>
             </li>
           ))}
@@ -159,7 +164,7 @@ function CompartmentPanel({
       )}
 
       {placeable.length > 0 && (
-        <form action={placeBottlesAction} style={{ display: "flex", flexWrap: "wrap", gap: "var(--s-2)", marginTop: "var(--s-3)", alignItems: "center" }}>
+        <form action={placeBottlesAction} className="stack-sm" style={{ display: "flex", flexWrap: "wrap", gap: "var(--s-2)", marginTop: "var(--s-3)", alignItems: "center" }}>
           <input type="hidden" name="unitId" value={unitId} />
           <input type="hidden" name="compartment" value={compartment} />
           <select name="cellarItemId" required style={sel}>
@@ -170,6 +175,7 @@ function CompartmentPanel({
         </form>
       )}
     </div>
+    </>
   );
 }
 

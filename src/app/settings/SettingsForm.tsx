@@ -87,5 +87,5 @@ export function SettingsForm({ state: initial }: { state: SettingsState }) {
 const lbl: React.CSSProperties = { display: "grid", gap: 4, fontSize: "var(--t-small)", color: "var(--ink-soft)" };
 const inp: React.CSSProperties = { padding: "var(--s-3)", border: "1px solid var(--line)", borderRadius: "var(--radius-sm)", background: "var(--card)", fontSize: "var(--t-body)" };
 const btn: React.CSSProperties = { padding: "var(--s-3)", border: "none", borderRadius: "var(--radius-pill)", background: "var(--accent)", color: "#fff", fontSize: "var(--t-body)", cursor: "pointer" };
-const radioLbl: React.CSSProperties = { display: "flex", alignItems: "center", gap: "var(--s-2)", fontSize: "var(--t-small)", color: "var(--ink)" };
+const radioLbl: React.CSSProperties = { display: "flex", alignItems: "flex-start", minHeight: 36, padding: "var(--s-1) 0", gap: "var(--s-2)", fontSize: "var(--t-small)", color: "var(--ink)" };
 const checkboxLbl: React.CSSProperties = { display: "flex", alignItems: "center", gap: "var(--s-2)", fontSize: "var(--t-meta)", color: "var(--ink-mute)" };

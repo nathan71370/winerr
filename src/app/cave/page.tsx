@@ -29,17 +29,17 @@ export default async function CavePage({ searchParams }: { searchParams: Promise
   }
 
   return (
-    <main style={{ maxWidth: 900, margin: "0 auto", padding: "var(--s-7) var(--s-5)" }}>
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+    <main className="page" style={{ maxWidth: 900 }}>
+      <header className="page-header">
         <h1 style={{ fontSize: "var(--t-h1)" }}>Ma cave</h1>
-        <div style={{ display: "flex", gap: "var(--s-4)", alignItems: "baseline" }}>
-          <a href="/cave/setup" style={{ fontSize: "var(--t-small)" }}>Configurer</a>
-          <a href="/cellar" style={{ fontSize: "var(--t-small)" }}>Liste</a>
+        <div className="page-links">
+          <a href="/cave/setup">Configurer</a>
+          <a href="/cellar" className="desktop-only">Liste</a>
         </div>
       </header>
 
       {boardUnits.length === 0 ? (
-        <div style={{ marginTop: "var(--s-8)", textAlign: "center", padding: "var(--s-8)", border: "1px dashed var(--line)", borderRadius: "var(--radius-lg)", background: "var(--card)" }}>
+        <div style={{ marginTop: "var(--s-8)", textAlign: "center", padding: "var(--s-8) var(--s-5)", border: "1px dashed var(--line)", borderRadius: "var(--radius-lg)", background: "var(--card)" }}>
           <p style={{ fontFamily: "var(--serif)", fontSize: "var(--t-h2)" }}>Cave vide</p>
           <p style={{ color: "var(--ink-mute)", fontSize: "var(--t-small)", marginTop: "var(--s-2)" }}><a href="/cave/setup">Configure tes cubes</a> pour commencer.</p>
         </div>

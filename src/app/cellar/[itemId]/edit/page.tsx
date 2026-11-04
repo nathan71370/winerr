@@ -35,7 +35,7 @@ export default async function EditBottlePage({ params }: { params: Promise<{ ite
   };
 
   return (
-    <main style={{ maxWidth: 520, margin: "0 auto", padding: "var(--s-7) var(--s-5)" }}>
+    <main className="page" style={{ maxWidth: 520 }}>
       <a href="/cellar" style={{ fontSize: "var(--t-small)" }}>← Ma cave</a>
       <h1 style={{ fontSize: "var(--t-h1)", marginTop: "var(--s-3)" }}>Modifier la bouteille</h1>
       <EditBottleForm initial={initial} />
@@ -53,7 +53,7 @@ export default async function EditBottlePage({ params }: { params: Promise<{ ite
                   <span style={{ fontSize: "var(--t-small)" }}>{unit?.name ?? "?"} · {p.compartment} · ×{p.quantity}</span>
                   <form action={unplaceAction}>
                     <input type="hidden" name="placementId" value={p.id} />
-                    <button style={{ background: "none", border: "1px solid var(--line)", borderRadius: "var(--radius-pill)", padding: "2px 10px", fontSize: "var(--t-meta)", color: "var(--warn)", cursor: "pointer" }}>Retirer</button>
+                    <button className="tap" style={{ background: "none", border: "1px solid var(--line)", borderRadius: "var(--radius-pill)", padding: "2px 10px", fontSize: "var(--t-meta)", color: "var(--warn)", cursor: "pointer" }}>Retirer</button>
                   </form>
                 </li>
               );
@@ -62,7 +62,7 @@ export default async function EditBottlePage({ params }: { params: Promise<{ ite
         )}
 
         {unplaced > 0 && unitOptions.length > 0 && (
-          <form action={placeBottlesAction} style={{ display: "flex", flexWrap: "wrap", gap: "var(--s-2)", marginTop: "var(--s-3)", alignItems: "center" }}>
+          <form action={placeBottlesAction} className="stack-sm" style={{ display: "flex", flexWrap: "wrap", gap: "var(--s-2)", marginTop: "var(--s-3)", alignItems: "center" }}>
             <input type="hidden" name="cellarItemId" value={b.itemId} />
             <select name="unitId" required style={sel}>
               {unitOptions.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}

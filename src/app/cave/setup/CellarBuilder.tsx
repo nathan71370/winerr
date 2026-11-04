@@ -1,16 +1,26 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { moveUnitAction, deleteUnitAction } from "@/cave/actions";
 import { CubeForm, type CubeRow } from "./CubeForm";
 
-const CELL = 92;
 
 export function CellarBuilder({ units }: { units: CubeRow[] }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [adding, setAdding] = useState<{ gridX: number; gridY: number } | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
+  // Tap-to-move: HTML5 drag-and-drop doesn't exist on touch screens, so a
+  // selected cube can also be moved by tapping "Déplacer" then an empty cell.
+  const [movingId, setMovingId] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+  const editorRef = useRef<HTMLElement>(null);
+
+  // On phones the editor sits below the grid: bring it into view on selection.
+  useEffect(() => {
+    if ((selected || adding) && window.matchMedia("(max-width: 720px)").matches) {
+      editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [selected, adding]);
 
   const maxX = units.length ? Math.max(...units.map((u) => u.gridX)) : 0;
   const maxY = units.length ? Math.max(...units.map((u) => u.gridY)) : 0;
@@ -25,12 +35,29 @@ export function CellarBuilder({ units }: { units: CubeRow[] }) {
     startTransition(() => { moveUnitAction(id, x, y); });
   }
 
+  function tapEmpty(x: number, y: number) {
+    if (movingId) {
+      const id = movingId;
+      setMovingId(null);
+      startTransition(() => { moveUnitAction(id, x, y); });
+      return;
+    }
+    setAdding({ gridX: x, gridY: y });
+    setSelected(null);
+  }
+
   const selectedUnit = units.find((u) => u.id === selected) ?? null;
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: "var(--s-5)", alignItems: "start" }}>
+    <div className="builder">
       <div style={{ overflow: "auto", background: "var(--cream-deep)", border: "1px solid var(--line)", borderRadius: "var(--radius)", padding: "var(--s-4)" }}>
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, ${CELL}px)`, gap: 10, justifyContent: "start" }}>
+        {movingId && (
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--s-2)", marginBottom: "var(--s-3)", padding: "var(--s-2) var(--s-3)", background: "var(--ink)", color: "var(--cream)", borderRadius: "var(--radius-sm)", fontSize: "var(--t-small)" }}>
+            Touche une case « + » pour y déplacer le cube.
+            <button onClick={() => setMovingId(null)} className="tap" style={{ background: "none", border: "none", color: "var(--accent)", cursor: "pointer", fontSize: "var(--t-small)" }}>Annuler</button>
+          </div>
+        )}
+        <div className="builder-grid" style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, var(--cell))`, gap: "var(--cell-gap)", justifyContent: "start" }}>
           {/* render top level first (highest gridY), floor last */}
           {Array.from({ length: levels }).flatMap((_, rowFromTop) => {
             const y = levels - 1 - rowFromTop;
@@ -43,12 +70,12 @@ export function CellarBuilder({ units }: { units: CubeRow[] }) {
                     draggable
                     onDragStart={() => setDragId(u.id)}
                     onDragEnd={() => setDragId(null)}
-                    onClick={() => { setSelected(u.id); setAdding(null); }}
+                    onClick={() => { setSelected(u.id); setAdding(null); setMovingId(null); }}
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelected(u.id); setAdding(null); } }}
                     aria-label={`${u.name}, ${u.kind === "diamond" ? "losange" : "grille"} ${u.cols}×${u.rows}`}
-                    style={{ height: CELL, border: `2px solid ${selected === u.id ? "var(--accent)" : "var(--line)"}`, borderRadius: 8, background: "var(--card)", cursor: "grab", display: "flex", alignItems: "center", justifyContent: "center", position: "relative", boxShadow: selected === u.id ? "0 0 0 3px rgba(216,91,61,.25)" : "none" }}
+                    style={{ height: "var(--cell)", opacity: movingId === u.id ? 0.45 : 1, border: `2px solid ${selected === u.id ? "var(--accent)" : "var(--line)"}`, borderRadius: 8, background: "var(--card)", cursor: "grab", display: "flex", alignItems: "center", justifyContent: "center", position: "relative", boxShadow: selected === u.id ? "0 0 0 3px rgba(216,91,61,.25)" : "none" }}
                   >
                     <CubeIcon kind={u.kind} />
                     <span style={{ position: "absolute", bottom: 3, left: 0, right: 0, textAlign: "center", fontSize: 9, color: "var(--ink-mute)" }}>{u.name}</span>
@@ -58,14 +85,14 @@ export function CellarBuilder({ units }: { units: CubeRow[] }) {
               return (
                 <div
                   key={`${x}-${y}`}
-                  onClick={() => { setAdding({ gridX: x, gridY: y }); setSelected(null); }}
+                  onClick={() => tapEmpty(x, y)}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={() => drop(x, y)}
                   role="button"
                   tabIndex={0}
-                  aria-label={`Ajouter un cube en colonne ${x + 1}, niveau ${y + 1}`}
-                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setAdding({ gridX: x, gridY: y }); setSelected(null); } }}
-                  style={{ height: CELL, border: "2px dashed var(--line)", borderRadius: 8, background: adding && adding.gridX === x && adding.gridY === y ? "var(--cream)" : "transparent", color: "var(--ink-mute)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}
+                  aria-label={movingId ? `Déplacer le cube en colonne ${x + 1}, niveau ${y + 1}` : `Ajouter un cube en colonne ${x + 1}, niveau ${y + 1}`}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tapEmpty(x, y); } }}
+                  style={{ height: "var(--cell)", border: `2px dashed ${movingId ? "var(--accent)" : "var(--line)"}`, borderRadius: 8, background: adding && adding.gridX === x && adding.gridY === y ? "var(--cream)" : "transparent", color: "var(--ink-mute)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}
                 >
                   +
                 </div>
@@ -74,11 +101,11 @@ export function CellarBuilder({ units }: { units: CubeRow[] }) {
           })}
         </div>
         <p style={{ fontSize: "var(--t-meta)", color: "var(--ink-mute)", marginTop: "var(--s-3)" }}>
-          Clique une case « + » pour poser un cube. Glisse un cube pour le déplacer / l’empiler. La rangée du bas est posée par terre.
+          Touche une case « + » pour poser un cube. Pour déplacer / empiler un cube : glisse-le, ou sélectionne-le puis « Déplacer ». La rangée du bas est posée par terre.
         </p>
       </div>
 
-      <aside style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: "var(--radius)", padding: "var(--s-4)" }}>
+      <aside ref={editorRef} style={{ scrollMarginTop: "var(--s-4)", background: "var(--card)", border: "1px solid var(--line)", borderRadius: "var(--radius)", padding: "var(--s-4)" }}>
         {adding ? (
           <>
             <h3 style={{ fontSize: "var(--t-h3)", marginBottom: "var(--s-3)" }}>Nouveau cube</h3>
@@ -89,6 +116,7 @@ export function CellarBuilder({ units }: { units: CubeRow[] }) {
           <>
             <h3 style={{ fontSize: "var(--t-h3)", marginBottom: "var(--s-3)" }}>{selectedUnit.name}</h3>
             <CubeForm key={selectedUnit.id} unit={selectedUnit} onSuccess={() => setSelected(null)} />
+            <button onClick={() => { setMovingId(selectedUnit.id); setSelected(null); }} style={ghostBtn}>Déplacer ce cube</button>
             <form action={deleteUnitAction} style={{ marginTop: "var(--s-3)" }}>
               <input type="hidden" name="unitId" value={selectedUnit.id} />
               <button style={{ ...ghostBtn, color: "var(--warn)", borderColor: "var(--line)" }}>Supprimer (les bouteilles reviennent « à ranger »)</button>
@@ -124,4 +152,4 @@ function CubeIcon({ kind }: { kind: "grid" | "diamond" }) {
   );
 }
 
-const ghostBtn: React.CSSProperties = { width: "100%", marginTop: "var(--s-3)", background: "none", border: "1px solid var(--line)", borderRadius: "var(--radius-pill)", padding: "var(--s-2)", fontSize: "var(--t-small)", color: "var(--ink-soft)", cursor: "pointer" };
+const ghostBtn: React.CSSProperties = { width: "100%", minHeight: 40, marginTop: "var(--s-3)", background: "none", border: "1px solid var(--line)", borderRadius: "var(--radius-pill)", padding: "var(--s-2)", fontSize: "var(--t-small)", color: "var(--ink-soft)", cursor: "pointer" };

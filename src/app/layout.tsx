@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { PwaRegister } from "@/components/PwaRegister";
+import { TabBar } from "@/components/TabBar";
 
 export const metadata: Metadata = {
   title: "Winerr",
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
   applicationName: "Winerr",
   appleWebApp: { capable: true, title: "Winerr", statusBarStyle: "default" },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f7f5f0" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f7f5f0" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         {children}
+        <TabBar />
         <PwaRegister />
       </body>
     </html>

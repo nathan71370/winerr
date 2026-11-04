@@ -32,7 +32,7 @@ export function CubeForm({ unit, gridX, gridY, onSuccess }: { unit?: CubeRow; gr
         </label>
       </div>
 
-      <div style={{ display: "flex", gap: "var(--s-2)", alignItems: "center" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--s-2)", alignItems: "center" }}>
         <input name="cols" type="number" min={1} max={20} defaultValue={unit?.cols ?? 4} style={{ ...inp, width: 64 }} aria-label="colonnes" />
         <span style={{ color: "var(--ink-mute)" }}>×</span>
         <input name="rows" type="number" min={1} max={20} defaultValue={unit?.rows ?? 4} style={{ ...inp, width: 64 }} aria-label="rangées" />
@@ -40,7 +40,7 @@ export function CubeForm({ unit, gridX, gridY, onSuccess }: { unit?: CubeRow; gr
       </div>
 
       {state?.error && <p style={{ color: "var(--warn)", fontSize: "var(--t-small)" }}>{state.error}</p>}
-      <button style={{ background: "var(--accent)", color: "#fff", border: "none", borderRadius: "var(--radius-sm)", padding: "var(--s-2) var(--s-4)", cursor: "pointer" }}>
+      <button style={{ background: "var(--accent)", color: "#fff", border: "none", borderRadius: "var(--radius-sm)", padding: "var(--s-2) var(--s-4)", minHeight: 40, cursor: "pointer" }}>
         {unit ? "Enregistrer" : "Ajouter le cube"}
       </button>
     </form>

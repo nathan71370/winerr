@@ -177,14 +177,14 @@ export default function AddBottlePage({ ai }: { ai: { canIdentify: boolean; canE
   }
 
   return (
-    <main style={{ maxWidth: 520, margin: "0 auto", padding: "var(--s-7) var(--s-5)" }}>
+    <main className="page" style={{ maxWidth: 520 }}>
       <h1 style={{ fontSize: "var(--t-h1)" }}>Ajouter une bouteille</h1>
       {ai.canIdentify && (
         <div style={{ marginTop: "var(--s-4)", padding: "var(--s-4)", border: "1px dashed var(--line)", borderRadius: "var(--radius)", background: "var(--card)" }}>
-          <label style={{ fontSize: "var(--t-small)", color: "var(--ink-soft)", cursor: "pointer" }}>
+          <label style={{ display: "block", fontSize: "var(--t-small)", color: "var(--ink-soft)", cursor: "pointer" }}>
             📷 {identifying ? "Identification…" : "Photo de l'étiquette (appareil ou galerie)"}
             <input type="file" accept="image/*" disabled={identifying}
-              onChange={(ev) => onPhoto(ev.target.files?.[0])} style={{ display: "block", marginTop: "var(--s-2)", fontSize: "var(--t-small)" }} />
+              onChange={(ev) => onPhoto(ev.target.files?.[0])} style={{ display: "block", width: "100%", marginTop: "var(--s-2)", fontSize: "var(--t-small)" }} />
           </label>
           {identifyMsg && <p style={{ marginTop: "var(--s-2)", fontSize: "var(--t-meta)", color: "var(--ink-mute)" }}>{identifyMsg}</p>}
         </div>
@@ -226,7 +226,7 @@ export default function AddBottlePage({ ai }: { ai: { canIdentify: boolean; canE
         </label>
         {ai.canEnrich && (
           <button type="button" onClick={onEnrich} disabled={enriching}
-            style={{ padding: "var(--s-2) var(--s-3)", border: "1px solid var(--accent)", borderRadius: "var(--radius-pill)", background: "transparent", color: "var(--accent-deep)", fontSize: "var(--t-small)", cursor: "pointer", justifySelf: "start" }}>
+            style={{ padding: "var(--s-2) var(--s-4)", minHeight: 40, border: "1px solid var(--accent)", borderRadius: "var(--radius-pill)", background: "transparent", color: "var(--accent-deep)", fontSize: "var(--t-small)", cursor: "pointer", justifySelf: "start" }}>
             {enriching ? "Recherche web…" : "🔎 Enrichir depuis le web"}
           </button>
         )}
@@ -263,4 +263,4 @@ const lbl: React.CSSProperties = { display: "grid", gap: 4, fontSize: "var(--t-s
 const inp: React.CSSProperties = { padding: "var(--s-3)", border: "1px solid var(--line)", borderRadius: "var(--radius-sm)", background: "var(--card)", fontSize: "var(--t-body)" };
 const btn: React.CSSProperties = { padding: "var(--s-3)", border: "none", borderRadius: "var(--radius-pill)", background: "var(--accent)", color: "#fff", fontSize: "var(--t-body)", cursor: "pointer" };
 const sugBox: React.CSSProperties = { border: "1px solid var(--line)", borderRadius: "var(--radius-sm)", background: "var(--card)", overflow: "hidden" };
-const sugItem: React.CSSProperties = { display: "block", width: "100%", textAlign: "left", padding: "var(--s-2) var(--s-3)", border: "none", borderBottom: "1px solid var(--line)", background: "transparent", cursor: "pointer", fontSize: "var(--t-small)" };
+const sugItem: React.CSSProperties = { display: "block", width: "100%", minHeight: 44, textAlign: "left", padding: "var(--s-2) var(--s-3)", border: "none", borderBottom: "1px solid var(--line)", background: "transparent", cursor: "pointer", fontSize: "var(--t-small)" };

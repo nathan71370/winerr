@@ -11,7 +11,7 @@ export function RowRating({ wineId, value }: { wineId: string; value: number | n
     <span style={{ opacity: pending ? 0.5 : 1 }}>
       <StarRating
         value={value}
-        size={17}
+        size={21}
         onRate={(r) => start(() => upsertRatingAction(wineId, r))}
       />
     </span>

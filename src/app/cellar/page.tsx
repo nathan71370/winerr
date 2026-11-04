@@ -8,6 +8,7 @@ import { drinkStatus } from "@/cellar/drink-status";
 import { RowRating } from "@/cellar/RowRating";
 import { latestSnapshots } from "@/price/queries";
 import { cellarValue } from "@/price/valuation";
+import { ConfirmButton } from "@/components/ConfirmButton";
 
 export default async function CellarPage({
   searchParams,
@@ -40,13 +41,13 @@ export default async function CellarPage({
   const year = new Date().getFullYear();
 
   return (
-    <main style={{ maxWidth: 820, margin: "0 auto", padding: "var(--s-7) var(--s-5)" }}>
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+    <main className="page" style={{ maxWidth: 820 }}>
+      <header className="page-header">
         <h1 style={{ fontSize: "var(--t-h1)" }}>Ma cave</h1>
-        <div style={{ display: "flex", gap: "var(--s-4)", alignItems: "baseline" }}>
-          <a href="/settings" style={{ fontSize: "var(--t-small)" }}>Réglages</a>
-          <a href="/cave" style={{ fontSize: "var(--t-small)" }}>Ma cave (3D)</a>
-          <a href="/cellar/add" style={{ fontSize: "var(--t-small)" }}>+ Ajouter</a>
+        <div className="page-links desktop-only">
+          <a href="/settings">Réglages</a>
+          <a href="/cave">Ma cave (3D)</a>
+          <a href="/cellar/add">+ Ajouter</a>
           {/* POST to limperiam-auth, never a link: its logout route refuses GET
               so that an <img> on a third-party site can't sign people out of
               every *.limperiam.com app. */}
@@ -72,7 +73,10 @@ export default async function CellarPage({
         </p>
       )}
 
-      <form method="get" style={{ display: "flex", flexWrap: "wrap", gap: "var(--s-2)", marginTop: "var(--s-5)" }}>
+      {(() => {
+        const activeFilters = [params.status === "drunk", params.color, params.region, params.window, params.sort !== "recent"].filter(Boolean).length;
+        const filterForm = (
+      <form method="get" className="filters">
         <select name="status" defaultValue={params.status} style={ctrl} aria-label="Statut">
           <option value="in_cellar">En cave</option>
           <option value="drunk">Bues</option>
@@ -102,6 +106,24 @@ export default async function CellarPage({
         </select>
         <button style={{ ...ctrl, background: "var(--accent)", color: "#fff", border: "none", cursor: "pointer" }}>Filtrer</button>
       </form>
+        );
+        return (
+          <div style={{ marginTop: "var(--s-5)" }}>
+            <div className="desktop-only">{filterForm}</div>
+            {/* phones: the five selects fold behind a toggle so the list stays on screen */}
+            <details className="filters-toggle">
+              <summary>
+                Filtres et tri{activeFilters > 0 ? ` · ${activeFilters} actif${activeFilters > 1 ? "s" : ""}` : ""}
+                <span aria-hidden>▾</span>
+              </summary>
+              {filterForm}
+            </details>
+            <p style={{ marginTop: "var(--s-3)", fontSize: "var(--t-meta)", color: "var(--ink-mute)" }}>
+              {bottles.reduce((s, b) => s + b.quantity, 0)} bouteille(s) · {bottles.length} référence(s)
+            </p>
+          </div>
+        );
+      })()}
 
       {bottles.length === 0 ? (
         <div style={{ marginTop: "var(--s-8)", textAlign: "center", padding: "var(--s-8)", border: "1px dashed var(--line)", borderRadius: "var(--radius-lg)", background: "var(--card)" }}>
@@ -111,17 +133,17 @@ export default async function CellarPage({
           </p>
         </div>
       ) : (
-        <ul style={{ listStyle: "none", marginTop: "var(--s-5)", display: "grid", gap: "var(--s-3)" }}>
+        <ul style={{ listStyle: "none", marginTop: "var(--s-3)", display: "grid", gap: "var(--s-3)" }}>
           {bottles.map((b) => {
             const ds = drinkStatus(b.drinkFrom, b.drinkTo, year);
             return (
-              <li key={b.itemId} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "var(--s-4)", border: "1px solid var(--line)", borderRadius: "var(--radius)", background: "var(--card)" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "var(--s-3)", minWidth: 0 }}>
+              <li key={b.itemId} className="bottle-row">
+                <div className="bottle-main">
                   {/* eslint-disable-next-line @next/next/no-img-element -- tiny DB-served thumbnail; no image optimizer on self-host */}
                   <img src={`/api/wine-image/${b.wineId}`} alt="" width={40} height={54}
                     style={{ objectFit: "cover", borderRadius: "var(--radius-sm)", border: "1px solid var(--line)", background: "var(--cream-deep)", flex: "none" }} />
-                  <div>
-                    <a href={`/wine/${b.wineId}`} style={{ fontFamily: "var(--serif)", fontSize: "var(--t-h3)", color: "var(--ink)" }}>
+                  <div style={{ minWidth: 0 }}>
+                    <a href={`/wine/${b.wineId}`} style={{ fontFamily: "var(--serif)", fontSize: "var(--t-h3)", lineHeight: "var(--lh-tight)", color: "var(--ink)", display: "block", overflowWrap: "anywhere" }}>
                       {b.producer}{b.cuvee ? ` · ${b.cuvee}` : ""}{b.vintage ? ` ${b.vintage}` : ""}
                     </a>
                     <div style={{ color: "var(--ink-mute)", fontSize: "var(--t-small)" }}>
@@ -138,18 +160,19 @@ export default async function CellarPage({
                     </div>
                   </div>
                 </div>
-                <div style={{ display: "flex", gap: "var(--s-3)", alignItems: "center" }}>
-                  <a href={`/cave?wine=${b.wineId}`} style={{ fontSize: "var(--t-meta)", color: "var(--accent-deep)" }}>Localiser</a>
-                  <a href={`/cellar/${b.itemId}/edit`} style={{ fontSize: "var(--t-meta)", color: "var(--ink-soft)" }}>Éditer</a>
+                <div className="bottle-actions">
+                  <a href={`/cave?wine=${b.wineId}`} className="chip-btn" style={{ color: "var(--accent-deep)" }}>Localiser</a>
+                  <a href={`/cellar/${b.itemId}/edit`} className="chip-btn">Éditer</a>
                   {b.status === "in_cellar" && (
                     <form action={markDrunkAction}>
                       <input type="hidden" name="itemId" value={b.itemId} />
-                      <button style={miniBtn}>Bue −1</button>
+                      <button className="chip-btn">Bue −1</button>
                     </form>
                   )}
                   <form action={deleteBottleAction}>
                     <input type="hidden" name="itemId" value={b.itemId} />
-                    <button style={{ ...miniBtn, color: "var(--warn)" }}>Suppr.</button>
+                    <ConfirmButton className="chip-btn" style={{ color: "var(--warn)" }}
+                      message={`Supprimer ${b.producer}${b.vintage ? ` ${b.vintage}` : ""} de ta cave ?`}>Suppr.</ConfirmButton>
                   </form>
                 </div>
               </li>
@@ -162,4 +185,3 @@ export default async function CellarPage({
 }
 
 const ctrl: React.CSSProperties = { padding: "var(--s-2) var(--s-3)", border: "1px solid var(--line)", borderRadius: "var(--radius-sm)", background: "var(--card)", fontSize: "var(--t-small)" };
-const miniBtn: React.CSSProperties = { background: "none", border: "1px solid var(--line)", borderRadius: "var(--radius-pill)", padding: "var(--s-1) var(--s-3)", fontSize: "var(--t-meta)", cursor: "pointer", color: "var(--ink-soft)" };
