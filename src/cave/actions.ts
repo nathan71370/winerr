@@ -7,8 +7,8 @@ import { storageUnits, placements, cellarItems } from "@/db/schema";
 import { requireUserId } from "@/auth/require-user";
 import { unitSchema, placeSchema, unplaceSchema } from "@/lib/validation";
 import { isValidCompartment, type Unit } from "@/cave/compartments";
-import { canPlace, reconcilePlacements } from "@/cave/placement";
-import { getUnit, listPlacementsForItem } from "@/cave/queries";
+import { canPlace } from "@/cave/placement";
+import { getUnit } from "@/cave/queries";
 
 // True if the user already has a unit at (gridX, gridY), optionally excluding one unit id.
 async function cellOccupied(userId: string, gridX: number, gridY: number, exceptId?: string): Promise<boolean> {
@@ -159,30 +159,6 @@ export async function unplaceAction(formData: FormData) {
   }
   revalidatePath("/cave/setup");
   revalidatePath("/cave");
-}
-
-// Restore the invariant Σ placements ≤ item.quantity after the item quantity
-// changes (drink, edit-down). Trims the most recent placements; deletes any
-// reduced to zero. Call AFTER the cellar_items quantity has been written.
-export async function reconcileItemPlacements(userId: string, cellarItemId: string): Promise<void> {
-  const item = (await db
-    .select({ quantity: cellarItems.quantity })
-    .from(cellarItems)
-    .where(and(eq(cellarItems.id, cellarItemId), eq(cellarItems.userId, userId)))
-    .limit(1))[0];
-  if (!item) return;
-  const current = await listPlacementsForItem(userId, cellarItemId);
-  const reconciled = reconcilePlacements(current, item.quantity);
-  for (let i = 0; i < reconciled.length; i++) {
-    const before = current[i];
-    const after = reconciled[i];
-    if (after.quantity === before.quantity) continue;
-    if (after.quantity <= 0) {
-      await db.delete(placements).where(eq(placements.id, before.id));
-    } else {
-      await db.update(placements).set({ quantity: after.quantity }).where(eq(placements.id, before.id));
-    }
-  }
 }
 
 // Lightweight reposition for the visual builder's drag-and-drop: only moves a

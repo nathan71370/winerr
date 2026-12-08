@@ -10,7 +10,7 @@ import { addBottleSchema, updateBottleSchema } from "@/lib/validation";
 import { ensureWine } from "@/catalog/service";
 import { refreshDrinkWindow } from "@/catalog/drink-window";
 import { refreshWinePrice, hasQuoteKeys } from "@/price/service";
-import { reconcileItemPlacements } from "@/cave/actions";
+import { reconcileItemPlacements } from "@/cave/reconcile";
 import { todayLocalISO } from "@/lib/dates";
 import { getUserAIConfig } from "@/settings/queries";
 
