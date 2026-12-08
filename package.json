@@ -15,6 +15,9 @@
     "db:seed:winemag": "tsx scripts/seed-winemag.ts"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "csv-parse": "^7.0.3",
     "drizzle-orm": "^0.45.4",
     "limperiam-auth-client": "github:nathan71370/limperiam-auth-client",

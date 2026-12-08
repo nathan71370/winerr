@@ -57,6 +57,13 @@
       "when": 1783229478047,
       "tag": "0007_bent_strong_guy",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796709326845,
+      "tag": "0008_overrated_piledriver",
+      "breakpoints": true
     }
   ]
 }

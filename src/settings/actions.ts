@@ -12,7 +12,7 @@ import { encryptSecret } from "@/lib/crypto";
 export async function saveSettingsAction(_prev: unknown, formData: FormData) {
   const userId = await requireUserId();
   const parsed = settingsSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { error: "Réglages invalides." };
+  if (!parsed.success) return { error: "invalidSettings" };
   const d = parsed.data;
 
   const enc = (v: string | undefined) => {

@@ -7,3 +7,7 @@ ignoredBuiltDependencies:
 # installs empty and every import of it fails.
 onlyBuiltDependencies:
   - limperiam-auth-client
+# @modelcontextprotocol/sdk pulls cross-spawn for its stdio client (unused
+# here: Winerr only serves HTTP); pinned past its Windows injection advisories.
+overrides:
+  cross-spawn: ^7.1.1

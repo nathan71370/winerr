@@ -1,4 +1,5 @@
 import { drinkStatus } from "./drink-status";
+import { normalize } from "@/lib/normalize";
 
 export type CellarBottle = {
   itemId: string;
@@ -15,9 +16,12 @@ export type CellarBottle = {
   rating: string | null;
   wineId: string;
   purchaseDate: string | null;
+  grapes?: string | null;
 };
 
 export type CellarParams = {
+  /** Free text over producer, cuvée, region and grapes; accents and case ignored. */
+  q?: string;
   color?: string;
   region?: string;
   status?: "in_cellar" | "drunk";
@@ -27,9 +31,11 @@ export type CellarParams = {
 };
 
 // Pure filter + sort over the user's bottles. Defaults: in-cellar, newest-first.
-export function filterAndSort(rows: CellarBottle[], params: CellarParams): CellarBottle[] {
+export function filterAndSort<T extends CellarBottle>(rows: T[], params: CellarParams): T[] {
   const status = params.status ?? "in_cellar";
   let out = rows.filter((b) => b.status === status);
+  const needle = normalize(params.q);
+  if (needle) out = out.filter((b) => normalize(`${b.producer ?? ""} ${b.cuvee ?? ""} ${b.region ?? ""} ${b.grapes ?? ""} ${b.vintage ?? ""}`).includes(needle));
   if (params.color) out = out.filter((b) => b.color === params.color);
   if (params.region) out = out.filter((b) => b.region === params.region);
   if (params.window) {
@@ -38,7 +44,7 @@ export function filterAndSort(rows: CellarBottle[], params: CellarParams): Cella
   }
 
   const sort = params.sort ?? "recent";
-  const cmp: Record<string, (a: CellarBottle, b: CellarBottle) => number> = {
+  const cmp: Record<string, (a: T, b: T) => number> = {
     name: (a, b) => (a.producer ?? "").localeCompare(b.producer ?? ""),
     vintage: (a, b) => (a.vintage ?? 0) - (b.vintage ?? 0),
     drink: (a, b) => (a.drinkTo ?? 9999) - (b.drinkTo ?? 9999),

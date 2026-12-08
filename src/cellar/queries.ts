@@ -1,6 +1,6 @@
 import { and, desc, eq, ilike, or } from "drizzle-orm";
 import { db } from "@/db";
-import { cellarItems, wines, lwinWines, reviews } from "@/db/schema";
+import { cellarItems, wines, lwinWines, reviews, wineImages } from "@/db/schema";
 
 // The user's bottles (default: in cellar), joined to their wine and review.
 export async function listCellar(userId: string) {
@@ -8,9 +8,12 @@ export async function listCellar(userId: string) {
     .select({
       itemId: cellarItems.id,
       quantity: cellarItems.quantity,
+      volumeMl: cellarItems.volumeMl,
       purchasePrice: cellarItems.purchasePrice,
       purchaseDate: cellarItems.purchaseDate,
       status: cellarItems.status,
+      country: wines.country,
+      grapes: wines.grapes,
       wineId: wines.id,
       producer: wines.producer,
       cuvee: wines.cuvee,
@@ -20,10 +23,13 @@ export async function listCellar(userId: string) {
       drinkFrom: wines.drinkFrom,
       drinkTo: wines.drinkTo,
       rating: reviews.rating,
+      // Non-null when a label photo is stored (the image itself is not loaded here).
+      imageOf: wineImages.wineId,
     })
     .from(cellarItems)
     .innerJoin(wines, eq(cellarItems.wineId, wines.id))
     .leftJoin(reviews, and(eq(reviews.wineId, wines.id), eq(reviews.userId, cellarItems.userId)))
+    .leftJoin(wineImages, eq(wineImages.wineId, wines.id))
     .where(eq(cellarItems.userId, userId))
     .orderBy(desc(cellarItems.createdAt));
 }
@@ -57,8 +63,10 @@ export async function getCellarItem(userId: string, itemId: string) {
     .select({
       itemId: cellarItems.id,
       quantity: cellarItems.quantity,
+      volumeMl: cellarItems.volumeMl,
       purchasePrice: cellarItems.purchasePrice,
       purchaseDate: cellarItems.purchaseDate,
+      status: cellarItems.status,
       wineId: wines.id,
       producer: wines.producer,
       cuvee: wines.cuvee,

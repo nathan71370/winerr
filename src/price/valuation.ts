@@ -9,7 +9,9 @@ export function gainLossPct(purchase: number, estimate: number): number | null {
   return Math.round(((estimate - purchase) / purchase) * 100);
 }
 
-export type ValuationRow = { quantity: number; purchasePrice: number | null; estimate: number | null };
+// `estimate` is a quote per 75 cl; `volumeMl` scales it (a magnum counts double).
+// The purchase price is what was paid for that bottle, whatever its size.
+export type ValuationRow = { quantity: number; purchasePrice: number | null; estimate: number | null; volumeMl?: number };
 
 // Cellar totals: estimated = Σ estimate×qty over quoted wines; purchase =
 // Σ price×qty where a price is set; deltaPct compares the two when possible.
@@ -17,7 +19,7 @@ export function cellarValue(rows: ValuationRow[]): { estimated: number; purchase
   let estimated = 0;
   let purchase = 0;
   for (const r of rows) {
-    if (r.estimate != null) estimated += r.estimate * r.quantity;
+    if (r.estimate != null) estimated += r.estimate * r.quantity * ((r.volumeMl ?? 750) / 750);
     if (r.purchasePrice != null) purchase += r.purchasePrice * r.quantity;
   }
   const deltaPct = purchase > 0 ? Math.round(((estimated - purchase) / purchase) * 100) : null;

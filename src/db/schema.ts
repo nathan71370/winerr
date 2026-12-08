@@ -50,6 +50,9 @@ export const cellarItems = pgTable("cellar_items", {
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   wineId: uuid("wine_id").notNull().references(() => wines.id),
   quantity: integer("quantity").notNull().default(1),
+  // Bottle size in millilitres (750 standard, 1500 magnum…). Quotes are per
+  // 75 cl, so valuations scale by volumeMl / 750.
+  volumeMl: integer("volume_ml").notNull().default(750),
   purchasePrice: numeric("purchase_price", { precision: 10, scale: 2 }),
   purchaseDate: date("purchase_date"),
   drinkFrom: integer("drink_from"),
@@ -122,4 +125,13 @@ export const userSettings = pgTable("user_settings", {
   geminiApiKey: text("gemini_api_key"),
   tavilyApiKey: text("tavily_api_key"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// One MCP token per user. Only the SHA-256 of the token is stored; the token
+// itself is shown once, at creation. It opens /mcp and nothing else.
+export const mcpTokens = pgTable("mcp_tokens", {
+  userId: uuid("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  hash: text("hash").notNull().unique(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  lastUsedAt: timestamp("last_used_at"),
 });

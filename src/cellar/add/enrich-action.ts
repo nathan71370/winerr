@@ -14,13 +14,13 @@ export async function enrichWineAction(
   vintage: number | null,
 ): Promise<EnrichResult> {
   const session = await auth();
-  if (!session?.user?.id) return { error: "Non authentifié." };
-  if (!producer || producer.trim().length < 2) return { error: "Renseigne au moins le domaine." };
+  if (!session?.user?.id) return { error: "unauth" };
+  if (!producer || producer.trim().length < 2) return { error: "needProducer" };
 
   const config = await getUserAIConfig(session.user.id);
-  if (!hasQuoteKeys(config)) return { error: "Configure tes clés IA dans les réglages." };
+  if (!hasQuoteKeys(config)) return { error: "needKeys" };
 
   const enrichment = await enrichWine({ producer, cuvee, vintage }, config);
-  if (!enrichment) return { error: "Enrichissement indisponible (rien trouvé)." };
+  if (!enrichment) return { error: "nothingFound" };
   return { enrichment };
 }

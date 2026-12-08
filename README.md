@@ -45,6 +45,26 @@ a quote for a wine, every holder sees it. The background price refresher sweeps
 per user, quoting each user's in-cellar wines with their own keys
 (`PRICE_REFRESH_DAYS`, default 30, stays a global env setting).
 
+## Assistant access (MCP)
+Winerr serves a [Model Context Protocol](https://modelcontextprotocol.io) server
+at `/mcp` (streamable HTTP, stateless), so an assistant such as Claude can read
+a cellar and keep it up to date: `get_cellar`, `get_wine`, `add_bottle`,
+`update_bottle`, `drink_bottle`, `remove_bottle`, `rate_wine`, `get_stats`.
+
+Each user creates their own token under **Settings → Assistant (MCP)**. It is
+shown once; only its SHA-256 is stored. A token opens `/mcp` only, and only its
+owner's cellar. `/mcp` sits outside the SSO redirect — the token is the
+authentication — so send it as `Authorization: Bearer <token>`:
+
+```bash
+claude mcp add --transport http winerr https://your-host/mcp --header "Authorization: Bearer winerr_…"
+```
+
+## Interface
+House design system (neutral black and white, Bricolage Grotesque + Figtree,
+light and dark, the score as the one coloured element), in French and English:
+the device language by default, the header button to switch.
+
 ## Sign-in (limperiam-auth)
 There are no accounts, passwords or registration in winerr any more: sign-in is
 delegated to **limperiam-auth** (`auth.limperiam.com`), the single sign-on

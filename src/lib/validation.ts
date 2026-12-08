@@ -14,6 +14,7 @@ export const addBottleSchema = z.object({
   lwinCode: z.preprocess(emptyToUndefined, z.string().optional()),
   // bottle fields
   quantity: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).default(1)),
+  volumeMl: z.preprocess(emptyToUndefined, z.coerce.number().int().min(100).max(30000).default(750)),
   purchasePrice: z.preprocess(emptyToUndefined, z.coerce.number().min(0).optional()),
   // Best-effort AI-extracted market price: an out-of-range/garbage value must
   // NOT fail the whole form — it just gets dropped (catch → undefined).

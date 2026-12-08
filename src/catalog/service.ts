@@ -1,3 +1,4 @@
+import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { wines } from "@/db/schema";
 import { bestMatch, type WineIdentity } from "@/catalog/match";
@@ -26,7 +27,21 @@ export async function ensureWine(input: EnsureWineInput): Promise<string> {
     vintage: input.vintage ?? null,
   };
   const match = bestMatch(query, candidates);
-  if (match?.id) return match.id;
+  if (match?.id) {
+    // The catalogue is shared, so an existing value is never overwritten —
+    // but a blank one (a wine first added without region, grapes…) is filled.
+    await db
+      .update(wines)
+      .set({
+        region: sql`coalesce(${wines.region}, ${input.region ?? null})`,
+        country: sql`coalesce(${wines.country}, ${input.country ?? null})`,
+        color: sql`coalesce(${wines.color}, ${input.color}::wine_color)`,
+        grapes: sql`coalesce(${wines.grapes}, ${input.grapes ?? null})`,
+        lwinCode: sql`coalesce(${wines.lwinCode}, ${input.lwinCode ?? null})`,
+      })
+      .where(eq(wines.id, match.id));
+    return match.id;
+  }
 
   try {
     const inserted = await db

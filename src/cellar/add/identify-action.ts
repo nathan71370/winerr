@@ -12,14 +12,14 @@ export async function identifyLabelAction(
   mimeType: string,
 ): Promise<IdentifyResult> {
   const session = await auth();
-  if (!session?.user?.id) return { error: "Non authentifié." };
+  if (!session?.user?.id) return { error: "unauth" };
 
   const config = await getUserAIConfig(session.user.id);
   const provider = getAIProvider(config);
-  if (!provider) return { error: "Configure tes clés IA dans les réglages." };
+  if (!provider) return { error: "needKeys" };
 
   if (!imageBase64 || !mimeType.startsWith("image/")) {
-    return { error: "Image invalide." };
+    return { error: "badImage" };
   }
 
   try {
@@ -29,8 +29,8 @@ export async function identifyLabelAction(
     console.error("[identify] failed", e);
     const msg = e instanceof Error ? e.message : "";
     if (msg.includes("429")) {
-      return { error: "Quota IA atteint (limite du palier gratuit). Réessaie dans un moment, ou saisis manuellement." };
+      return { error: "quota" };
     }
-    return { error: "Identification échouée. Saisis manuellement." };
+    return { error: "identifyFailed" };
   }
 }

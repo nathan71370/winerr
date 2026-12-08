@@ -25,9 +25,9 @@ async function cellOccupied(userId: string, gridX: number, gridY: number, except
 export async function createUnitAction(_prev: unknown, formData: FormData) {
   const userId = await requireUserId();
   const parsed = unitSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { error: "Champs du cube invalides." };
+  if (!parsed.success) return { error: "invalidUnit" };
   const d = parsed.data;
-  if (await cellOccupied(userId, d.gridX, d.gridY)) return { error: "Cette case est déjà occupée." };
+  if (await cellOccupied(userId, d.gridX, d.gridY)) return { error: "cellTaken" };
   await db.insert(storageUnits).values({
     userId,
     name: d.name,
@@ -45,9 +45,9 @@ export async function updateUnitAction(_prev: unknown, formData: FormData) {
   const userId = await requireUserId();
   const unitId = String(formData.get("unitId") ?? "");
   const existing = await getUnit(userId, unitId);
-  if (!existing) return { error: "Cube introuvable." };
+  if (!existing) return { error: "unitNotFound" };
   const parsed = unitSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { error: "Champs du cube invalides." };
+  if (!parsed.success) return { error: "invalidUnit" };
   const d = parsed.data;
 
   await db

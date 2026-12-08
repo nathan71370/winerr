@@ -1,27 +1,34 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/bricolage-grotesque/wdth.css";
+import "@fontsource-variable/figtree";
 import "./globals.css";
+import { InlineScript } from "@/components/InlineScript";
 import { PwaRegister } from "@/components/PwaRegister";
-import { TabBar } from "@/components/TabBar";
+import { I18nProvider } from "@/i18n/client";
+import { getLang } from "@/i18n/server";
+import { THEME_INLINE } from "@/theme/inline";
 
 export const metadata: Metadata = {
   title: "Winerr",
-  description: "Suivi de cave à vin",
+  description: "Wine cellar tracking",
   applicationName: "Winerr",
   appleWebApp: { capable: true, title: "Winerr", statusBarStyle: "default" },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f7f5f0" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await getLang();
   return (
-    <html lang="fr">
+    // suppressHydrationWarning: the inline script below sets data-theme before React loads.
+    <html lang={lang} suppressHydrationWarning>
       <head>
-        {/* crossOrigin=use-credentials : le manifest est récupéré avec les cookies,
-            sinon le proxy d'auth le redirigerait vers le login. */}
+        {/* crossOrigin=use-credentials: the manifest is fetched with cookies,
+            otherwise the sign-in proxy would redirect it to the login page. */}
         <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
+        <InlineScript html={THEME_INLINE} />
       </head>
       <body>
-        {children}
-        <TabBar />
+        <I18nProvider lang={lang}>{children}</I18nProvider>
         <PwaRegister />
       </body>
     </html>

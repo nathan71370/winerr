@@ -27,5 +27,5 @@ export const config = {
   // Fichiers de la PWA (manifest, service worker, icônes, page hors-ligne) :
   // lisibles sans session. Le navigateur peut les récupérer sans cookies, une
   // redirection vers le login ferait échouer l'installation. Rien de sensible.
-  matcher: ["/((?!(?:login|auth-error|forbidden|api)(?:/|$)|_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|offline.html|icons/).*)"],
+  matcher: ["/((?!(?:login|auth-error|forbidden|api|mcp)(?:/|$)|_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|offline.html|icons/).*)"],
 };
