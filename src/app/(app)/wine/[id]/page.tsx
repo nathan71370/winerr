@@ -1,8 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { eq } from "drizzle-orm";
-import { db } from "@/db";
-import { wineImages } from "@/db/schema";
 import { requireUserId } from "@/auth/require-user";
 import { getWineWithBottles } from "@/cellar/queries";
 import { deleteBottleAction, markDrunkAction } from "@/cellar/actions";
@@ -17,7 +14,9 @@ import { getT } from "@/i18n/server";
 import { TopTools } from "@/components/TopTools";
 import { WineTile } from "@/components/WineTile";
 import { ConfirmButton } from "@/components/ConfirmButton";
+import { wineImageDate } from "@/images/store";
 import { ReviewForm } from "./ReviewForm";
+import { PhotoTools } from "./PhotoTools";
 
 export default async function WinePage({ params }: { params: Promise<{ id: string }> }) {
   const userId = await requireUserId();
@@ -28,7 +27,7 @@ export default async function WinePage({ params }: { params: Promise<{ id: strin
   if (!data) notFound();
   const { wine, bottles, review } = data;
   const ds = drinkStatus(wine.drinkFrom, wine.drinkTo, new Date().getFullYear());
-  const hasImage = (await db.select({ id: wineImages.wineId }).from(wineImages).where(eq(wineImages.wineId, wine.id)).limit(1)).length > 0;
+  const imageAt = await wineImageDate(wine.id);
 
   // Quotes are shared catalogue data: shown to everyone once one exists. Only
   // the "pending" state depends on the viewer having the keys to fetch one.
@@ -47,7 +46,10 @@ export default async function WinePage({ params }: { params: Promise<{ id: strin
       </header>
 
       <div className="wine-head">
-        <WineTile wineId={wine.id} color={wine.color} vintage={wine.vintage} hasImage={hasImage} large />
+        <div className="wine-photo">
+          <WineTile wineId={wine.id} color={wine.color} vintage={wine.vintage} imageAt={imageAt} large />
+          {bottles.length > 0 && <PhotoTools wineId={wine.id} hasImage={imageAt != null} canSearch={canQuote} />}
+        </div>
         <div>
           <h1>{wine.producer}{wine.cuvee && <span>{wine.cuvee}</span>}</h1>
           <div className="facts">

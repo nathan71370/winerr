@@ -23,8 +23,10 @@ export async function listCellar(userId: string) {
       drinkFrom: wines.drinkFrom,
       drinkTo: wines.drinkTo,
       rating: reviews.rating,
-      // Non-null when a label photo is stored (the image itself is not loaded here).
-      imageOf: wineImages.wineId,
+      // Non-null when a photo is stored (the image itself is not loaded here);
+      // its date is the version in the image URL.
+      imageAt: wineImages.createdAt,
+      photoSearchedAt: wines.photoSearchedAt,
     })
     .from(cellarItems)
     .innerJoin(wines, eq(cellarItems.wineId, wines.id))

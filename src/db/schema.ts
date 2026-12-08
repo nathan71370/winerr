@@ -28,6 +28,9 @@ export const wines = pgTable("wines", {
   drinkWindowConfidence: numeric("drink_window_confidence", { precision: 3, scale: 2 }),
   drinkWindowSource: text("drink_window_source"),
   drinkWindowFetchedAt: timestamp("drink_window_fetched_at"),
+  // Set once the photo question is settled for this wine (found, searched in
+  // vain, or removed by hand): the background search then leaves it alone.
+  photoSearchedAt: timestamp("photo_searched_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (t) => ({
   uniqWine: unique("uniq_wine").on(t.producer, t.cuvee, t.vintage).nullsNotDistinct(),

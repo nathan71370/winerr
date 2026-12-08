@@ -19,7 +19,7 @@ export async function backfillCellar(userId: string): Promise<BackfillStart> {
   if (!canSearchWeb(config)) return { started: false, reason: "noKeys" };
 
   const rows = await listCellar(userId);
-  const missing = [...new Set(rows.filter((r) => !r.imageOf || r.drinkFrom == null).map((r) => r.wineId))];
+  const missing = [...new Set(rows.filter((r) => (!r.imageAt && !r.photoSearchedAt) || r.drinkFrom == null).map((r) => r.wineId))];
   if (missing.length === 0) return { started: false, reason: "nothingMissing" };
 
   running.add(userId);

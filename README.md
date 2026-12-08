@@ -48,7 +48,10 @@ settings are saved (or with the MCP tool `fetch_missing_photos`). They come
 from Tavily's image search; with Claude as the provider, Claude looks at the
 candidates and keeps the one that shows the right wine, or none. Without a
 Tavily key Claude falls back on the pages its own search finds, which works
-less often: most wine shops refuse requests that come from a server.
+less often: most wine shops refuse requests that come from a server. A wine
+with no photo shows a drawn bottle in its colour; a search that found nothing
+is not run again by itself. On a wine's page a photo can be replaced with
+one's own, removed, or searched for again.
 
 Without keys, an account still works fully for manual entry and name search —
 the photo/enrichment blocks link to `/settings` instead, and drink windows

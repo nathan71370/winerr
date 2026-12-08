@@ -6,6 +6,7 @@ import { addBottleAction } from "@/cellar/actions";
 import { searchWinesAction } from "./search-action";
 import { identifyLabelAction } from "@/cellar/add/identify-action";
 import { enrichWineAction } from "@/cellar/add/enrich-action";
+import { downscaleToBase64 } from "@/lib/downscale-image";
 import { useT } from "@/i18n/client";
 import { TopTools } from "@/components/TopTools";
 import { WineFields, PurchaseFields, type BottleForm } from "@/components/BottleFields";
@@ -88,37 +89,6 @@ export default function AddBottlePage({ ai }: { ai: { canIdentify: boolean; canE
     if (en.drinkTo != null) setDrinkTo(String(en.drinkTo));
     setMarketPriceEur(en.priceEur != null ? String(en.priceEur) : "");
     setEnrichMsg(en.description || t.form.enriched);
-  }
-
-  // Downscale to a max dimension and re-encode as JPEG so the base64 payload
-  // stays small (label OCR doesn't need full res; also faster/cheaper for the model).
-  function downscaleToBase64(file: File, maxDim = 1280): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-          const w = Math.round(img.width * scale);
-          const h = Math.round(img.height * scale);
-          const canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          if (!ctx) {
-            reject(new Error("canvas unsupported"));
-            return;
-          }
-          ctx.drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
-          resolve(dataUrl.split(",")[1] ?? "");
-        };
-        img.onerror = reject;
-        img.src = String(reader.result);
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
   }
 
   async function onPhoto(file: File | undefined) {

@@ -65,7 +65,7 @@ async function cellarOf(userId: string) {
     drinkFrom: r.drinkFrom,
     drinkTo: r.drinkTo,
     drinkWindow: drinkStatus(r.drinkFrom, r.drinkTo, year)?.key ?? null,
-    hasPhoto: r.imageOf != null,
+    hasPhoto: r.imageAt != null,
     rating: r.rating != null ? Number(r.rating) : null,
   }));
 }

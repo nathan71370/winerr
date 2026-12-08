@@ -256,6 +256,18 @@ a.chip[aria-current='true'] { background: var(--ink); border-color: var(--ink); 
 /* The vintage on a tile of the wine's own colour stands in for a label photo. */
 .tile { display: grid; place-items: center; width: 46px; height: 60px; flex: none; border-radius: 9px; background: var(--sunk); color: var(--ink); font: 800 17px/1 var(--display); font-stretch: 85%; font-variant-numeric: tabular-nums; overflow: hidden; }
 .tile img { width: 100%; height: 100%; object-fit: cover; }
+/* No photo: a drawn bottle in the tile's text colour, the vintage cut out of its label. */
+.tile { --tile-bg: var(--sunk); }
+.tile[data-color='rouge'] { --tile-bg: var(--wine-rouge); }
+.tile[data-color='blanc'] { --tile-bg: var(--wine-blanc); }
+.tile[data-color='rose'] { --tile-bg: var(--wine-rose); }
+.tile[data-color='effervescent'] { --tile-bg: var(--wine-effervescent); }
+.bottle { width: 100%; height: 100%; }
+.bottle-year { fill: var(--tile-bg); font: 800 8.5px/1 var(--display); font-stretch: 85%; letter-spacing: -0.02em; }
+.bottle-dot { fill: var(--tile-bg); }
+.wine-photo { display: grid; gap: 8px; justify-items: center; flex: none; width: 96px; }
+.photo-tools { display: grid; gap: 4px; justify-items: center; text-align: center; font-size: 13px; }
+.photo-tools .link { font-size: 13px; }
 .tile-lg { width: 96px; height: 126px; border-radius: 14px; font-size: 32px; }
 .row-name { display: block; font: 700 17px/1.2 var(--display); letter-spacing: -0.01em; }
 .row-name::after { content: ''; position: absolute; inset: 0; border-radius: 14px; }
@@ -360,6 +372,7 @@ a.chip[aria-current='true'] { background: var(--ink); border-color: var(--ink); 
   .duo { grid-template-columns: 1fr; }
   .wine-head { gap: 14px; }
   .tile-lg { width: 72px; height: 96px; font-size: 24px; }
+  .wine-photo { width: 72px; }
   .builder { grid-template-columns: 1fr; --cell: 68px; --cell-gap: 8px; }
   /* the compartment panel becomes a bottom sheet */
   .panel-scrim { display: block; position: fixed; inset: 0; z-index: 20; border: 0; background: rgb(0 0 0 / 0.55); }

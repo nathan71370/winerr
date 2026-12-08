@@ -86,22 +86,27 @@ export async function findWinePicture(wine: WineRef, config: AIConfig, fetchFn: 
 
 /**
  * Gives a wine its photo when it has none. Fire-and-forget: never throws.
- * True when a photo was stored.
+ * True when a photo was stored. A search that finds nothing is remembered, and
+ * not run again unless `force` (the "search the web" button) asks for it.
  */
-export async function refreshWineImage(wineId: string, config: AIConfig | null): Promise<boolean> {
+export async function refreshWineImage(wineId: string, config: AIConfig | null, { force = false } = {}): Promise<boolean> {
   try {
     if (!canSearchWeb(config)) return false;
     const { eq } = await import("drizzle-orm");
     const { db } = await import("@/db");
     const { wines } = await import("@/db/schema");
-    const { getWineImage, setWineImage } = await import("./store");
+    const { getWineImage, setWineImage, markPhotoSearched } = await import("./store");
 
     if (await getWineImage(wineId)) return false;
     const wine = (await db.select().from(wines).where(eq(wines.id, wineId)).limit(1))[0];
-    if (!wine) return false;
+    if (!wine || (wine.photoSearchedAt && !force)) return false;
     const picture = await findWinePicture(wine, config);
+    if (!picture) {
+      await markPhotoSearched(wineId);
+      return false;
+    }
     // The app's form may have stored the user's own photo meanwhile: keep that one.
-    if (!picture || (await getWineImage(wineId))) return false;
+    if (await getWineImage(wineId)) return false;
     await setWineImage(wineId, picture.base64, picture.mime);
     return true;
   } catch (e) {

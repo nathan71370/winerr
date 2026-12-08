@@ -71,6 +71,13 @@
       "when": 1796722279632,
       "tag": "0009_last_azazel",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796749416920,
+      "tag": "0010_spotty_mentor",
+      "breakpoints": true
     }
   ]
 }

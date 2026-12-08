@@ -87,7 +87,7 @@ export default async function CellarPage({ searchParams }: { searchParams: Promi
               const name = `${b.producer}${b.cuvee ? ` ${b.cuvee}` : ""}${b.vintage ? ` ${b.vintage}` : ""}`;
               return (
                 <li key={b.itemId} className="row">
-                  <WineTile wineId={b.wineId} color={b.color} vintage={b.vintage} hasImage={b.imageOf != null} />
+                  <WineTile wineId={b.wineId} color={b.color} vintage={b.vintage} imageAt={b.imageAt} />
                   <div>
                     <Link href={`/wine/${b.wineId}`} className="row-name">
                       {b.producer}{b.cuvee && <span> {b.cuvee}</span>}{b.vintage ? ` ${b.vintage}` : ""}

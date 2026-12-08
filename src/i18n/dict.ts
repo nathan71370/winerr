@@ -48,6 +48,8 @@ const fr = {
     review: "Mon avis", notePlaceholder: "Notes de dégustation…", tastedAt: "Dégusté le", save: "Enregistrer", rate: "Noter ce vin", outOf: "/ 5",
     myBottles: "Mes bouteilles", none: "Tu n’as pas de bouteille de ce vin.", boughtOn: (d: string) => `achetée le ${d}`, drunk: "bue",
     edit: "Modifier", remove: "Supprimer", confirmRemove: (w: string) => `Supprimer ${w} de ta cave ?`,
+    photoAdd: "Ajouter une photo", photoReplace: "Changer", photoRemove: "Retirer", photoSearch: "Chercher sur le web",
+    photoConfirmRemove: "Retirer cette photo ?", photoBusy: "Un instant…",
     unknown: "—",
   },
   form: {
@@ -96,6 +98,7 @@ const fr = {
     invalidBottle: "Champs invalides : le domaine et la couleur sont nécessaires.", bottleNotFound: "Bouteille introuvable.", invalidSettings: "Réglages invalides.",
     invalidUnit: "Champs du casier invalides.", cellTaken: "Cette case est déjà occupée.", unitNotFound: "Casier introuvable.",
     unauth: "Session expirée, recharge la page.", needProducer: "Renseigne au moins le domaine.", needKeys: "Ajoute tes clés d’IA dans les réglages.",
+    notYours: "Ce vin n’est pas dans ta cave.", noPhotoFound: "Aucune photo de ce vin trouvée sur le web.",
     nothingFound: "Rien trouvé sur le web pour ce vin.", badImage: "Image invalide.", quota: "Quota d’IA atteint. Réessaie dans un moment, ou saisis à la main.", identifyFailed: "Identification échouée. Saisis à la main.",
   } as Record<string, string>,
 };
@@ -136,6 +139,8 @@ const en: Dict = {
     review: "My review", notePlaceholder: "Tasting notes…", tastedAt: "Tasted on", save: "Save", rate: "Score this wine", outOf: "/ 5",
     myBottles: "My bottles", none: "You have no bottle of this wine.", boughtOn: (d) => `bought on ${d}`, drunk: "drunk",
     edit: "Edit", remove: "Delete", confirmRemove: (w) => `Delete ${w} from your cellar?`,
+    photoAdd: "Add a photo", photoReplace: "Change", photoRemove: "Remove", photoSearch: "Search the web",
+    photoConfirmRemove: "Remove this photo?", photoBusy: "One moment…",
     unknown: "—",
   },
   form: {
@@ -184,6 +189,7 @@ const en: Dict = {
     invalidBottle: "Invalid fields: the producer and the colour are needed.", bottleNotFound: "Bottle not found.", invalidSettings: "Invalid settings.",
     invalidUnit: "Invalid rack fields.", cellTaken: "This cell is already taken.", unitNotFound: "Rack not found.",
     unauth: "Session expired, reload the page.", needProducer: "Fill in at least the producer.", needKeys: "Add your AI keys in the settings.",
+    notYours: "This wine is not in your cellar.", noPhotoFound: "No photo of this wine found on the web.",
     nothingFound: "Nothing found on the web for this wine.", badImage: "Invalid image.", quota: "AI quota reached. Try again in a moment, or type it in.", identifyFailed: "Could not read the label. Type it in.",
   },
 };

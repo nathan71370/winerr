@@ -1,0 +1,1 @@
+ALTER TABLE "wines" ADD COLUMN "photo_searched_at" timestamp;
