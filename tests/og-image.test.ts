@@ -28,6 +28,6 @@ describe("fetchOgImage", () => {
     const f = vi.fn()
       .mockResolvedValueOnce({ ok: true, status: 200, text: async () => "<html></html>" } as unknown as Response)
       .mockResolvedValueOnce({ ok: true, status: 200, text: async () => htmlWith("https://cdn.x/2.jpg") } as unknown as Response);
-    expect(await firstOgImage(["https://a", "https://b"], f)).toBe("https://cdn.x/2.jpg");
+    expect(await firstOgImage(["https://a.example", "https://b.example"], f)).toBe("https://cdn.x/2.jpg");
   });
 });

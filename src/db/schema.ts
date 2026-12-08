@@ -124,6 +124,7 @@ export const userSettings = pgTable("user_settings", {
   mistralApiKey: text("mistral_api_key"),
   geminiApiKey: text("gemini_api_key"),
   tavilyApiKey: text("tavily_api_key"),
+  anthropicApiKey: text("anthropic_api_key"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 

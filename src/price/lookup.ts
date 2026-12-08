@@ -4,6 +4,8 @@
 // nothing is found, or the extraction is unusable. fetchFn is injectable for tests.
 import { z } from "zod";
 import { createTavilySearch } from "@/ai/tavily";
+import { claudeOptions } from "@/ai";
+import { claudePrice } from "@/ai/claude";
 import type { AIConfig } from "@/ai/types";
 
 const looseMoney = z.preprocess((v) => {
@@ -34,9 +36,27 @@ export async function lookupPrice(
   config: AIConfig,
   fetchFn: typeof fetch = fetch,
 ): Promise<PriceQuote | null> {
+  if (!wine.producer) return null;
+  const claude = claudeOptions(config);
+  if (claude) {
+    try {
+      const answer = await claudePrice(wine, claude);
+      if (!answer) return null;
+      const parsed = priceEstimateSchema.parse(answer.json);
+      if (parsed.estimate == null) return null;
+      const named = (answer.json as { source?: unknown }).source;
+      let source = typeof named === "string" && named.trim() ? named.trim().slice(0, 80) : null;
+      if (!source && answer.urls[0]) source = new URL(answer.urls[0]).hostname;
+      return { estimate: parsed.estimate, low: parsed.low, high: parsed.high, currency: parsed.currency ?? "EUR", source };
+    } catch (e) {
+      console.error("[price] lookup failed", e);
+      return null;
+    }
+  }
+
   const tavilyKey = config.tavilyApiKey;
   const mistralKey = config.mistralApiKey;
-  if (!tavilyKey || !mistralKey || !wine.producer) return null;
+  if (!tavilyKey || !mistralKey) return null;
 
   try {
     const search = createTavilySearch({ apiKey: tavilyKey, fetchFn });

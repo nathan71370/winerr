@@ -54,7 +54,9 @@ export const unplaceSchema = z.object({
 export type UnplaceInput = z.infer<typeof unplaceSchema>;
 
 export const settingsSchema = z.object({
-  aiProvider: z.enum(["mistral", "gemini"]),
+  aiProvider: z.enum(["claude", "mistral", "gemini"]),
+  anthropicApiKey: z.preprocess(emptyToUndefined, z.string().max(300).optional()),
+  clearAnthropic: z.preprocess((v) => v === "on" || v === "true", z.boolean()),
   mistralApiKey: z.preprocess(emptyToUndefined, z.string().max(200).optional()),
   geminiApiKey: z.preprocess(emptyToUndefined, z.string().max(200).optional()),
   tavilyApiKey: z.preprocess(emptyToUndefined, z.string().max(200).optional()),

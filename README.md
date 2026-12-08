@@ -31,12 +31,24 @@ encrypted (AES-256-GCM derived from `AUTH_SECRET`). **Keep `AUTH_SECRET` unchang
 across deployments**: it no longer signs sessions, but changing it makes every
 stored key undecryptable.
 
+- **Provider — Claude (paid, the most accurate):** a key from the
+  [Claude Console](https://platform.claude.com) covers label reading, drink
+  windows, web details and market quotes: Claude searches the web itself. Each lookup is one API call with web search (a few cents on the
+  default model, `claude-opus-5-5`; set `ANTHROPIC_MODEL` to change it).
 - **Provider — Mistral (free, recommended in the EU):** get a free key at
   [console.mistral.ai](https://console.mistral.ai) (no card). Gemini is also
   supported but its free tier is unavailable for EU-served apps (paid in
   Europe); get a key at [Google AI Studio](https://aistudio.google.com).
 - **Tavily** (free, no card — [tavily.com](https://tavily.com)): required for
-  web enrichment and market quotes, together with a Mistral key.
+  bottle photos, web enrichment and market quotes, together with a Mistral key.
+
+**Bottle photos** are fetched by the server whenever a bottle is added — from
+the form, the MCP server or an import — and for the whole cellar when AI
+settings are saved (or with the MCP tool `fetch_missing_photos`). They come
+from Tavily's image search; with Claude as the provider, Claude looks at the
+candidates and keeps the one that shows the right wine, or none. Without a
+Tavily key Claude falls back on the pages its own search finds, which works
+less often: most wine shops refuse requests that come from a server.
 
 Without keys, an account still works fully for manual entry and name search —
 the photo/enrichment blocks link to `/settings` instead, and drink windows
@@ -49,7 +61,7 @@ per user, quoting each user's in-cellar wines with their own keys
 Winerr serves a [Model Context Protocol](https://modelcontextprotocol.io) server
 at `/mcp` (streamable HTTP, stateless), so an assistant such as Claude can read
 a cellar and keep it up to date: `get_cellar`, `get_wine`, `add_bottle`,
-`update_bottle`, `drink_bottle`, `remove_bottle`, `rate_wine`, `get_stats`.
+`update_bottle`, `drink_bottle`, `remove_bottle`, `rate_wine`, `get_stats`, `fetch_missing_photos`.
 
 Each user creates their own token under **Settings → Assistant (MCP)**. It is
 shown once; only its SHA-256 is stored. A token opens `/mcp` only, and only its

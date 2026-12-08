@@ -7,6 +7,7 @@ import { cellarItems, wines, priceSnapshots, reviews } from "@/db/schema";
 import { ensureWine, type EnsureWineInput } from "@/catalog/service";
 import { refreshDrinkWindow } from "@/catalog/drink-window";
 import { refreshWinePrice, hasQuoteKeys } from "@/price/service";
+import { refreshWineImage } from "@/images/fetch";
 import { reconcileItemPlacements } from "@/cave/reconcile";
 import { getUserAIConfig } from "@/settings/queries";
 import { snapRating } from "@/reviews/rating";
@@ -25,7 +26,12 @@ export type BottleInput = EnsureWineInput & {
 
 const money = (n: number | null | undefined) => (n != null ? String(n) : null);
 
-export async function addBottle(userId: string, d: BottleInput): Promise<{ itemId: string; wineId: string }> {
+export async function addBottle(
+  userId: string,
+  d: BottleInput,
+  /** `photo: false` when the caller stores a photo itself (the app's form). */
+  { photo = true }: { photo?: boolean } = {},
+): Promise<{ itemId: string; wineId: string }> {
   const wineId = await ensureWine(d);
 
   // A known drink window is set on the wine only when it has none yet — a
@@ -58,12 +64,14 @@ export async function addBottle(userId: string, d: BottleInput): Promise<{ itemI
   }
 
   // Fire-and-forget (long-lived Node process, not serverless-safe): estimate
-  // the drink window, and refresh the quote when the user has the keys. Both
+  // the drink window, refresh the quote and fetch a bottle photo when the user
+  // has the keys. All
   // never throw, and both skip work already done (the seed above included).
   void (async () => {
     const aiConfig = await getUserAIConfig(userId).catch(() => null);
     void refreshDrinkWindow(wineId, aiConfig);
     if (hasQuoteKeys(aiConfig)) void refreshWinePrice(wineId, aiConfig);
+    if (photo) void refreshWineImage(wineId, aiConfig);
   })();
 
   return { itemId: item.id, wineId };

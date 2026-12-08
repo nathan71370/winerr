@@ -4,13 +4,14 @@ import { useActionState } from "react";
 import { saveSettingsAction } from "@/settings/actions";
 import { useT } from "@/i18n/client";
 
-type SettingsState = { provider: "mistral" | "gemini"; hasMistral: boolean; hasGemini: boolean; hasTavily: boolean };
+type SettingsState = { provider: "claude" | "mistral" | "gemini"; hasAnthropic: boolean; hasMistral: boolean; hasGemini: boolean; hasTavily: boolean };
 
 export function SettingsForm({ state: initial }: { state: SettingsState }) {
   const t = useT();
   const s = t.settings;
   const [state, action, pending] = useActionState(saveSettingsAction, null);
   const keys = [
+    { name: "anthropicApiKey", clear: "clearAnthropic", label: s.anthropicKey, has: initial.hasAnthropic, hint: s.anthropicHint, placeholder: "sk-ant-…" },
     { name: "mistralApiKey", clear: "clearMistral", label: s.mistralKey, has: initial.hasMistral, hint: "", placeholder: "…" },
     { name: "geminiApiKey", clear: "clearGemini", label: s.geminiKey, has: initial.hasGemini, hint: "", placeholder: "AIza…" },
     { name: "tavilyApiKey", clear: "clearTavily", label: s.tavilyKey, has: initial.hasTavily, hint: s.tavilyHint, placeholder: "tvly-…" },
@@ -21,6 +22,7 @@ export function SettingsForm({ state: initial }: { state: SettingsState }) {
       <p className="small muted">{s.aiHint}</p>
       <fieldset>
         <legend>{s.provider}</legend>
+        <label className="radio"><input type="radio" name="aiProvider" value="claude" defaultChecked={initial.provider === "claude"} />{s.claude}</label>
         <label className="radio"><input type="radio" name="aiProvider" value="mistral" defaultChecked={initial.provider === "mistral"} />{s.mistral}</label>
         <label className="radio"><input type="radio" name="aiProvider" value="gemini" defaultChecked={initial.provider === "gemini"} />{s.gemini}</label>
       </fieldset>

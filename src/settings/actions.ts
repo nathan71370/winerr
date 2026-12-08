@@ -21,6 +21,12 @@ export async function saveSettingsAction(_prev: unknown, formData: FormData) {
   };
   const patch: Record<string, unknown> = { aiProvider: d.aiProvider, updatedAt: new Date() };
 
+  if (d.clearAnthropic) {
+    patch.anthropicApiKey = null;
+  } else {
+    const v = enc(d.anthropicApiKey);
+    if (v) patch.anthropicApiKey = v;
+  }
   if (d.clearMistral) {
     patch.mistralApiKey = null;
   } else {
@@ -44,6 +50,9 @@ export async function saveSettingsAction(_prev: unknown, formData: FormData) {
     .insert(userSettings)
     .values({ userId, ...patch })
     .onConflictDoUpdate({ target: userSettings.userId, set: patch });
+
+  // A key that can search the web: fetch what the cellar still lacks (photos, drink windows).
+  void import("@/cellar/backfill").then((m) => m.backfillCellar(userId)).catch(() => {});
 
   revalidatePath("/settings");
   return { ok: true };

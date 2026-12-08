@@ -11,6 +11,7 @@ export type StatRow = {
   estimate: number | null;
   drinkFrom: number | null;
   drinkTo: number | null;
+  hasPhoto?: boolean;
 };
 
 const tally = (rows: StatRow[], key: (r: StatRow) => string | number | null) => {
@@ -38,6 +39,8 @@ export function cellarStats(rows: StatRow[], year: number) {
     litres: round(litres),
     purchaseValueEur: round(purchase),
     estimatedValueEur: round(estimated),
+    withoutPhoto: rows.filter((r) => r.hasPhoto === false).length,
+    withoutDrinkWindow: rows.filter((r) => r.drinkFrom == null).length,
     byColor: tally(rows, (r) => r.color),
     byRegion: tally(rows, (r) => r.region),
     byVintage: tally(rows, (r) => r.vintage),

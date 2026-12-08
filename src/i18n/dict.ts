@@ -79,7 +79,8 @@ const fr = {
   settings: {
     title: "Réglages", ai: "Intelligence artificielle", aiHint: "L’ajout par photo, les infos du web, les fenêtres de dégustation et les cotes tournent avec tes propres clés. Elles restent sur le serveur, chiffrées.",
     provider: "Fournisseur", mistral: "Mistral, gratuit (console.mistral.ai, sans carte)", gemini: "Gemini, payant en Europe",
-    mistralKey: "Clé Mistral", geminiKey: "Clé Gemini", tavilyKey: "Clé Tavily", tavilyHint: "Gratuite (app.tavily.com). Nécessaire pour les infos du web et les cotes.",
+    claude: "Claude, payant, le plus précis (cherche lui-même sur le web)", anthropicKey: "Clé Claude (Anthropic)", anthropicHint: "Suffit pour l’ajout par photo, les infos du web et les cotes. Pour les photos des bouteilles, garde aussi une clé Tavily : Claude choisit alors la bonne image.",
+    mistralKey: "Clé Mistral", geminiKey: "Clé Gemini", tavilyKey: "Clé Tavily", tavilyHint: "Gratuite (app.tavily.com). Sert aux photos des bouteilles et, avec Mistral, aux infos du web et aux cotes.",
     kept: "Clé enregistrée. Laisser vide pour la garder", clear: "Effacer cette clé", save: "Enregistrer", saved: "Réglages enregistrés.",
     mcp: "Assistant (MCP)", mcpHint: "Un assistant comme Claude peut lire et tenir ta cave à jour. Le jeton n’ouvre que ta cave, et seulement par cette adresse.",
     mcpUrl: "Adresse", mcpNone: "Aucun jeton pour l’instant.", mcpCreated: (d: string) => `Jeton créé le ${d}.`, mcpUsed: (d: string) => `Dernière utilisation le ${d}.`, mcpNeverUsed: "Jamais utilisé.",
@@ -166,7 +167,8 @@ const en: Dict = {
   settings: {
     title: "Settings", ai: "Artificial intelligence", aiHint: "Adding by photo, web details, drink windows and market prices run on your own keys. They stay on the server, encrypted.",
     provider: "Provider", mistral: "Mistral, free (console.mistral.ai, no card)", gemini: "Gemini, paid in Europe",
-    mistralKey: "Mistral key", geminiKey: "Gemini key", tavilyKey: "Tavily key", tavilyHint: "Free (app.tavily.com). Needed for web details and market prices.",
+    claude: "Claude, paid, the most accurate (searches the web by itself)", anthropicKey: "Claude key (Anthropic)", anthropicHint: "Enough for adding by photo, web details and market prices. For bottle photos, keep a Tavily key too: Claude then picks the right picture.",
+    mistralKey: "Mistral key", geminiKey: "Gemini key", tavilyKey: "Tavily key", tavilyHint: "Free (app.tavily.com). Used for bottle photos and, with Mistral, for web details and market prices.",
     kept: "Key saved. Leave empty to keep it", clear: "Clear this key", save: "Save", saved: "Settings saved.",
     mcp: "Assistant (MCP)", mcpHint: "An assistant such as Claude can read your cellar and keep it up to date. The token opens your cellar only, and only through this address.",
     mcpUrl: "Address", mcpNone: "No token yet.", mcpCreated: (d) => `Token created on ${d}.`, mcpUsed: (d) => `Last used on ${d}.`, mcpNeverUsed: "Never used.",

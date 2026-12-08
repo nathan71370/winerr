@@ -1,5 +1,7 @@
 import { wineEnrichmentSchema, type WineEnrichment } from "./enrich-types";
 import { createTavilySearch } from "./tavily";
+import { claudeEnrich } from "./claude";
+import { claudeOptions } from "./index";
 import type { AIConfig } from "./types";
 
 // Best-effort web enrichment: Tavily search → Mistral JSON extraction. Returns
@@ -12,9 +14,27 @@ export async function enrichWine(
   },
   config: AIConfig,
 ): Promise<WineEnrichment | null> {
+  if (!input.producer) return null;
+  const claude = claudeOptions(config);
+  if (claude) {
+    try {
+      const answer = await claudeEnrich(input, claude);
+      if (!answer) return null;
+      const enrichment = wineEnrichmentSchema.parse(answer.json);
+      // A page's own og:image beats a URL the model wrote from memory.
+      const { firstOgImage, pageList } = await import("./og-image");
+      const og = await firstOgImage([...pageList(answer.json), ...answer.urls].slice(0, 5));
+      if (og) enrichment.imageUrl = og;
+      return enrichment;
+    } catch (e) {
+      console.error("[enrich] failed", e);
+      return null;
+    }
+  }
+
   const tavilyKey = config.tavilyApiKey;
   const mistralKey = config.mistralApiKey;
-  if (!tavilyKey || !mistralKey || !input.producer) return null;
+  if (!tavilyKey || !mistralKey) return null;
 
   try {
     const search = createTavilySearch({ apiKey: tavilyKey });

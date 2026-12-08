@@ -79,7 +79,8 @@ export interface AIProvider {
 // the acting user has configured in /settings. Replaces instance-wide AI env
 // vars — every AI call site now takes this explicitly instead of reading env.
 export type AIConfig = {
-  provider: "mistral" | "gemini";
+  provider: "mistral" | "gemini" | "claude";
+  anthropicApiKey?: string | null;
   mistralApiKey?: string | null;
   geminiApiKey?: string | null;
   tavilyApiKey?: string | null;

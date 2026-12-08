@@ -9,6 +9,8 @@ import { drinkStatus } from "@/cellar/drink-status";
 import { latestSnapshots } from "@/price/queries";
 import { normalize } from "@/lib/normalize";
 import { cellarStats } from "@/mcp/stats";
+import { backfillCellar } from "@/cellar/backfill";
+import { getSettingsState } from "@/settings/queries";
 
 type Result = { content: { type: "text"; text: string }[]; isError?: boolean };
 const text = (value: unknown, isError = false): Result => ({
@@ -63,6 +65,7 @@ async function cellarOf(userId: string) {
     drinkFrom: r.drinkFrom,
     drinkTo: r.drinkTo,
     drinkWindow: drinkStatus(r.drinkFrom, r.drinkTo, year)?.key ?? null,
+    hasPhoto: r.imageOf != null,
     rating: r.rating != null ? Number(r.rating) : null,
   }));
 }
@@ -186,6 +189,24 @@ export function createMcpServer(userId: string, onWrite: () => void = () => {}):
   }, async () => {
     const rows = (await cellarOf(userId)).filter((b) => b.status === "in_cellar");
     return text(cellarStats(rows.map((b) => ({ ...b, estimate: b.marketPricePer75cl })), new Date().getFullYear()));
+  });
+
+  server.registerTool("fetch_missing_photos", {
+    title: "Fetch missing photos",
+    description: "Starts, in the background, a web search for the bottle photos and drink windows the cellar still lacks, using the AI keys the user saved in the app's settings (`keys` says which are saved; photos need a Tavily key, or Claude alone with fewer results). Returns at once; `hasPhoto` in get_cellar and `withoutPhoto` in get_stats show the progress (about ten seconds a wine). New bottles get theirs automatically.",
+    annotations: { readOnlyHint: false, idempotentHint: true },
+  }, async () => {
+    const r = await backfillCellar(userId);
+    // Which keys are saved (never their values), so the assistant can say what is missing.
+    const s = await getSettingsState(userId);
+    const keys = { provider: s.provider, claude: s.hasAnthropic, mistral: s.hasMistral, gemini: s.hasGemini, tavily: s.hasTavily };
+    if (r.started) return text({ started: true, wines: r.wines, keys });
+    const why = {
+      noKeys: "No AI key that can search the web is saved in the app's settings (a Claude key, or Mistral + Tavily).",
+      running: "A search is already running.",
+      nothingMissing: "Every wine already has its photo and drink window.",
+    }[r.reason];
+    return text({ started: false, reason: why, keys });
   });
 
   return server;

@@ -17,36 +17,25 @@ export async function addBottleAction(_prev: unknown, formData: FormData) {
     const n = Number(formData.get(k));
     return Number.isInteger(n) && n > 0 ? n : null;
   };
-  const { wineId } = await addBottle(userId, { ...d, drinkFrom: year("drinkFrom"), drinkTo: year("drinkTo") });
+  const { wineId } = await addBottle(userId, { ...d, drinkFrom: year("drinkFrom"), drinkTo: year("drinkTo") }, { photo: false });
   const imageB64 = formData.get("imageB64");
   const imageMime = formData.get("imageMime");
   const imageUrl = formData.get("imageUrl");
   const { setWineImage } = await import("@/images/store");
-  let imageStored = false;
-  // Prefer a web product image when available (SSRF-hardened: https, no redirect, timeout).
-  if (typeof imageUrl === "string" && imageUrl.length > 0) {
-    try {
-      const u = new URL(imageUrl);
-      if (u.protocol === "https:") {
-        const r = await fetch(imageUrl, { redirect: "error", signal: AbortSignal.timeout(8_000) });
-        const ct = r.headers.get("content-type") ?? "";
-        if (r.ok && ct.startsWith("image/")) {
-          const buf = Buffer.from(await r.arrayBuffer());
-          if (buf.length > 0 && buf.length < 3_000_000) {
-            await setWineImage(wineId, buf.toString("base64"), ct);
-            imageStored = true;
-          }
-        }
-      }
-    } catch {
-      // best-effort
-    }
-  }
-  // Fallback to the user's uploaded photo.
-  if (!imageStored &&
-      typeof imageB64 === "string" && imageB64.length > 0 && imageB64.length < 4_000_000 &&
-      typeof imageMime === "string" && imageMime.startsWith("image/")) {
+  const { downloadImage, refreshWineImage } = await import("@/images/fetch");
+  // Prefer the web product image the form found, then the user's own photo,
+  // then a search of our own in the background.
+  const web = typeof imageUrl === "string" && imageUrl.length > 0 ? await downloadImage(imageUrl) : null;
+  if (web) {
+    await setWineImage(wineId, web.base64, web.mime);
+  } else if (
+    typeof imageB64 === "string" && imageB64.length > 0 && imageB64.length < 4_000_000 &&
+    typeof imageMime === "string" && imageMime.startsWith("image/")
+  ) {
     await setWineImage(wineId, imageB64, imageMime);
+  } else {
+    const { getUserAIConfig } = await import("@/settings/queries");
+    void getUserAIConfig(userId).then((config) => refreshWineImage(wineId, config)).catch(() => {});
   }
   revalidatePath("/cellar");
   revalidatePath("/cave");

@@ -44,7 +44,7 @@ export async function refreshDrinkWindow(wineId: string, config: AIConfig | null
         drinkFrom: w.from,
         drinkTo: w.to,
         drinkWindowConfidence: String(w.confidence),
-        drinkWindowSource: "gemini",
+        drinkWindowSource: config?.provider ?? "ai",
         drinkWindowFetchedAt: new Date(),
       })
       .where(eq(wines.id, wineId));

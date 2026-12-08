@@ -3,12 +3,13 @@
 // throws, lazy db imports (safe to import when DATABASE_URL is unset).
 import { needsRefresh } from "./staleness";
 import { lookupPrice } from "./lookup";
+import { canSearchWeb } from "@/ai";
 import type { AIConfig } from "@/ai/types";
 
-// True when the config has both keys quote lookups need (Tavily search +
-// Mistral extraction). Narrows `AIConfig | null` to `AIConfig` for callers.
+// True when the account can run web lookups (Claude, or Tavily + Mistral).
+// Narrows `AIConfig | null` to `AIConfig` for callers.
 export function hasQuoteKeys(config: AIConfig | null): config is AIConfig {
-  return Boolean(config?.tavilyApiKey && config?.mistralApiKey);
+  return canSearchWeb(config);
 }
 
 export function refreshDays(): number {
