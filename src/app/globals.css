@@ -343,7 +343,8 @@ a.chip[aria-current='true'] { background: var(--ink); border-color: var(--ink); 
 .builder-board { overflow: auto; padding: 16px; border-radius: 16px; background: var(--surface); display: grid; gap: 12px; }
 .builder-grid { display: grid; gap: var(--cell-gap); justify-content: start; }
 .cell { height: var(--cell); display: grid; place-items: center; border-radius: 10px; }
-.cell-unit { position: relative; border: 2px solid var(--line); background: var(--paper); cursor: grab; }
+.cell-unit { position: relative; border: 2px solid var(--line); background: var(--paper); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.cell-unit[data-dragging='true'] { z-index: 5; cursor: grabbing; border-color: var(--ink); box-shadow: var(--shadow); pointer-events: none; }
 .cell-unit[data-selected='true'] { border-color: var(--ink); }
 .cell-unit[data-moving='true'] { opacity: 0.4; }
 .cell-unit span { position: absolute; left: 2px; right: 2px; bottom: 3px; text-align: center; font-size: 10px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -373,7 +374,8 @@ a.chip[aria-current='true'] { background: var(--ink); border-color: var(--ink); 
   .wine-head { gap: 14px; }
   .tile-lg { width: 72px; height: 96px; font-size: 24px; }
   .wine-photo { width: 72px; }
-  .builder { grid-template-columns: 1fr; --cell: 68px; --cell-gap: 8px; }
+  /* cells shrink so the whole grid fits the screen width (page + board padding = 64px) */
+  .builder { grid-template-columns: 1fr; --cell-gap: 8px; --cell: clamp(44px, calc((100vw - 64px - (var(--cols, 4) - 1) * var(--cell-gap)) / var(--cols, 4)), 68px); }
   /* the compartment panel becomes a bottom sheet */
   .panel-scrim { display: block; position: fixed; inset: 0; z-index: 20; border: 0; background: rgb(0 0 0 / 0.55); }
   .panel { position: fixed; z-index: 21; left: 0; right: 0; bottom: 0; max-height: 75vh; overflow-y: auto; border-radius: 18px 18px 0 0 !important; background: var(--paper) !important; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)) !important; box-shadow: var(--shadow); animation: rise 0.18s ease-out; }

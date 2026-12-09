@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { projectUnit, boardSize, compartmentPolygon, pointsAttr, CUBE, GAP, MARGIN } from "@/cave/iso";
+import { projectUnit, boardSize, extent, compartmentPolygon, pointsAttr, CUBE, GAP, MARGIN } from "@/cave/iso";
 import type { Unit } from "@/cave/compartments";
 
 describe("projectUnit", () => {
@@ -15,6 +15,16 @@ describe("boardSize", () => {
     const s = boardSize([{ gridX: 0, gridY: 0 }, { gridX: 1, gridY: 0 }]);
     expect(s.width).toBeGreaterThan(2 * CUBE);
     expect(s.height).toBeGreaterThan(CUBE);
+  });
+  it("ignores empty rows and columns around the racks", () => {
+    const atOrigin = boardSize([{ gridX: 0, gridY: 0 }, { gridX: 1, gridY: 0 }, { gridX: 0, gridY: 1 }]);
+    const floating = boardSize([{ gridX: 1, gridY: 2 }, { gridX: 2, gridY: 2 }, { gridX: 1, gridY: 3 }]);
+    expect(floating).toEqual(atOrigin);
+    expect(boardSize([{ gridX: -1, gridY: -2 }])).toEqual(boardSize([{ gridX: 0, gridY: 0 }]));
+  });
+  it("reports the bounding box of the racks", () => {
+    expect(extent([{ gridX: 1, gridY: 2 }, { gridX: 2, gridY: 2 }, { gridX: 1, gridY: 3 }])).toEqual({ minX: 1, maxX: 2, minY: 2, maxY: 3 });
+    expect(extent([])).toEqual({ minX: 0, maxX: 0, minY: 0, maxY: 0 });
   });
   it("has a sane default for an empty cellar", () => {
     expect(boardSize([])).toEqual({ width: CUBE + 2 * MARGIN, height: CUBE + 2 * MARGIN });

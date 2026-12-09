@@ -19,15 +19,24 @@ export function projectUnit(gridX: number, gridY: number, rows: number): Point {
   return { x: MARGIN + gridX * pitch, y: MARGIN + (rows - 1 - gridY) * pitch };
 }
 
+// Bounding box of the occupied cells. Positions are only meaningful relative to
+// each other: wherever the racks sit on the grid, the lowest one is the floor
+// and the leftmost one the left edge, so empty rows/columns around them never show.
+export type Extent = { minX: number; maxX: number; minY: number; maxY: number };
+export function extent(units: { gridX: number; gridY: number }[]): Extent {
+  if (units.length === 0) return { minX: 0, maxX: 0, minY: 0, maxY: 0 };
+  const xs = units.map((u) => u.gridX), ys = units.map((u) => u.gridY);
+  return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+}
+
 // Overall SVG canvas size for a set of units (adds headroom for the extrusion).
 export function boardSize(units: { gridX: number; gridY: number }[]): { width: number; height: number } {
   if (units.length === 0) return { width: CUBE + 2 * MARGIN, height: CUBE + 2 * MARGIN };
   const pitch = CUBE + GAP;
-  const maxX = Math.max(...units.map((u) => u.gridX));
-  const maxY = Math.max(...units.map((u) => u.gridY));
+  const e = extent(units);
   return {
-    width: 2 * MARGIN + maxX * pitch + CUBE + DEPTH_X,
-    height: 2 * MARGIN + maxY * pitch + CUBE + DEPTH_Y,
+    width: 2 * MARGIN + (e.maxX - e.minX) * pitch + CUBE + DEPTH_X,
+    height: 2 * MARGIN + (e.maxY - e.minY) * pitch + CUBE + DEPTH_Y,
   };
 }
 

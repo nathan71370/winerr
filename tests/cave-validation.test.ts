@@ -35,4 +35,9 @@ describe("unplaceSchema", () => {
     expect(unplaceSchema.safeParse({ placementId: "p1" }).success).toBe(true);
     expect(unplaceSchema.safeParse({}).success).toBe(false);
   });
+  it("accepts a position left of or below the current racks", () => {
+    const r = unitSchema.safeParse({ name: "X", kind: "grid", cols: "2", rows: "2", gridX: "-1", gridY: "-1" });
+    expect(r.success).toBe(true);
+    expect(unitSchema.safeParse({ name: "X", kind: "grid", cols: "2", rows: "2", gridX: "5000", gridY: "0" }).success).toBe(false);
+  });
 });

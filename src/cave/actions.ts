@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { storageUnits, placements, cellarItems } from "@/db/schema";
 import { requireUserId } from "@/auth/require-user";
-import { unitSchema, placeSchema, unplaceSchema } from "@/lib/validation";
+import { GRID_LIMIT, unitSchema, placeSchema, unplaceSchema } from "@/lib/validation";
 import { isValidCompartment, type Unit } from "@/cave/compartments";
 import { canPlace } from "@/cave/placement";
 import { getUnit } from "@/cave/queries";
@@ -165,7 +165,7 @@ export async function unplaceAction(formData: FormData) {
 // cube to a new (gridX, gridY). Ownership-scoped; silently no-ops on bad input.
 export async function moveUnitAction(unitId: string, gridX: number, gridY: number) {
   const userId = await requireUserId();
-  if (!unitId || !Number.isInteger(gridX) || !Number.isInteger(gridY) || gridX < 0 || gridY < 0) return;
+  if (!unitId || !Number.isInteger(gridX) || !Number.isInteger(gridY) || Math.abs(gridX) > GRID_LIMIT || Math.abs(gridY) > GRID_LIMIT) return;
   if (await cellOccupied(userId, gridX, gridY, unitId)) return; // target cell taken — no-op
   await db
     .update(storageUnits)

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { projectUnit, boardSize, compartmentPolygon, pointsAttr, CUBE, DEPTH_X, DEPTH_Y } from "@/cave/iso";
+import { projectUnit, boardSize, extent, compartmentPolygon, pointsAttr, CUBE, DEPTH_X, DEPTH_Y } from "@/cave/iso";
 import { compartmentKeys, type Unit } from "@/cave/compartments";
 import { compartmentId, groupContents, type ContentRow } from "@/cave/group";
 import { placeBottlesAction, unplaceAction } from "@/cave/actions";
@@ -27,7 +27,8 @@ export function CaveBoard({
   const [selected, setSelected] = useState<string | null>(null); // "unitId:compartment"
   const grouped = groupContents(contents);
   const highlightIds = new Set(highlight);
-  const rows = units.length ? Math.max(...units.map((u) => u.gridY)) + 1 : 1;
+  const box = extent(units);
+  const rows = box.maxY - box.minY + 1;
   const { width, height } = boardSize(units);
 
   const wineLabel = (r: ContentRow) => `${r.producer}${r.cuvee ? ` ${r.cuvee}` : ""}${r.vintage ? ` ${r.vintage}` : ""}`;
@@ -49,7 +50,7 @@ export function CaveBoard({
       <div className="board">
         <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} style={{ minWidth: Math.round(width * 0.8) }}>
           {units.map((u) => {
-            const origin = projectUnit(u.gridX, u.gridY, rows);
+            const origin = projectUnit(u.gridX - box.minX, u.gridY - box.minY, rows);
             const unit: Unit = { kind: u.kind, cols: u.cols, rows: u.rows };
             const keys = compartmentKeys(unit);
             // depth extrusion (top + right faces)

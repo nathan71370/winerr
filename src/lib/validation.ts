@@ -29,13 +29,17 @@ export const updateBottleSchema = addBottleSchema.extend({
 });
 export type UpdateBottleInput = z.infer<typeof updateBottleSchema>;
 
+export const GRID_LIMIT = 1000;
+
 export const unitSchema = z.object({
   name: z.string().min(1),
   kind: z.enum(["grid", "diamond"]),
   cols: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(20)),
   rows: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(20)),
-  gridX: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).default(0)),
-  gridY: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).default(0)),
+  // Only relative positions matter (the display trims empty rows/columns), so a
+  // rack may sit left of or below the others: negative coordinates are fine.
+  gridX: z.preprocess(emptyToUndefined, z.coerce.number().int().min(-GRID_LIMIT).max(GRID_LIMIT).default(0)),
+  gridY: z.preprocess(emptyToUndefined, z.coerce.number().int().min(-GRID_LIMIT).max(GRID_LIMIT).default(0)),
 });
 export type UnitInput = z.infer<typeof unitSchema>;
 
