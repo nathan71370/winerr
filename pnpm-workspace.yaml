@@ -1,12 +1,6 @@
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
-# limperiam-auth-client is installed from its Git repository without a built
-# `dist/`: its `prepare` script compiles it at install time. pnpm 10 blocks
-# dependency scripts unless listed here — without this entry the package
-# installs empty and every import of it fails.
-onlyBuiltDependencies:
-  - limperiam-auth-client
 # @modelcontextprotocol/sdk pulls cross-spawn for its stdio client (unused
 # here: Winerr only serves HTTP); pinned past its Windows injection advisories.
 overrides:

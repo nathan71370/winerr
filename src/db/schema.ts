@@ -9,6 +9,9 @@ export const users = pgTable("users", {
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash"),
   name: text("name"),
+  // `<issuer>#<sub>` of the OpenID Connect identity this row belongs to; null
+  // until the person's first sign-in through the provider (matched by email).
+  oidcSubject: text("oidc_subject").unique(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

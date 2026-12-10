@@ -3,7 +3,7 @@
 Self-hosted wine-cellar tracking web app.
 
 ## Stack
-Next.js 16 (App Router, standalone) · PostgreSQL · Drizzle ORM · limperiam-auth (SSO) · Vitest. Package manager: **pnpm**.
+Next.js 16 (App Router, standalone) · PostgreSQL · Drizzle ORM · OpenID Connect sign-in · Vitest. Package manager: **pnpm**.
 
 ## Develop
 ```bash
@@ -28,7 +28,7 @@ Photo label identification, web enrichment, drink-window estimates and market
 quotes run on **each user's own API keys**, configured in the app under
 **Réglages** (`/settings`) — not via environment variables. Keys are stored
 encrypted (AES-256-GCM derived from `AUTH_SECRET`). **Keep `AUTH_SECRET` unchanged
-across deployments**: it no longer signs sessions, but changing it makes every
+across deployments**: it does not sign sessions, but changing it makes every
 stored key undecryptable.
 
 - **Provider — Claude (paid, the most accurate):** a key from the
@@ -80,31 +80,27 @@ House design system (neutral black and white, Bricolage Grotesque + Figtree,
 light and dark, the score as the one coloured element), in French and English:
 the device language by default, the header button to switch.
 
-## Sign-in (limperiam-auth)
-There are no accounts, passwords or registration in winerr any more: sign-in is
-delegated to **limperiam-auth** (`auth.limperiam.com`), the single sign-on
-shared by every `*.limperiam.com` app, through
-[limperiam-auth-client](https://github.com/nathan71370/limperiam-auth-client).
+## Sign-in (OpenID Connect)
+Winerr has no passwords or registration of its own: people sign in through
+your OpenID Connect provider, with
+[oidc-app-auth](https://github.com/nathan71370/oidc-app-auth) (authorization
+code + PKCE, session in an encrypted cookie of this app only).
 
-- Access is granted from the SSO's `/admin`: the catalogue card with slug
-  `winerr` (or `AUTH_APP_SLUG`) must be opened to the person's groups. Admins
-  always get in; everyone else lands on `/forbidden` until then.
-- Existing accounts are matched by email (case-insensitive), so every cellar,
-  cave, review and AI setting keeps its owner. The display name is the SSO
-  pseudo. `users.password_hash` is simply no longer used.
-- If limperiam-auth doesn't answer, pages redirect to `/auth-error` rather than
-  to a sign-in page served by the service that is down.
+- Register a client at the provider with the redirect URI
+  `<APP_URL>/auth/callback` and the post-logout redirect URI `<APP_URL>/`.
+  Who may sign in is decided there (or with `OIDC_ALLOWED_GROUPS`).
+- Each person gets a local account, found by the provider's subject. The
+  first time, an existing account is matched by email (case-insensitive), so
+  every cellar, cave, review and AI setting keeps its owner; the scope `email`
+  is therefore required, and the provider's addresses must be trustworthy.
+  The display name follows the provider. `users.password_hash` is unused.
+- If the provider doesn't answer when a session must be renewed, pages show
+  `/auth-error` rather than looping through sign-in.
 
 | Variable | Default | Role |
 |---|---|---|
-| `AUTH_INTERNAL_URL` | `http://limperiam-auth:3000` | Session checks, over the `traefik` Docker network |
-| `AUTH_PUBLIC_URL` | `https://auth.limperiam.com` | Sign-in / sign-out, browser side. Must be https (Secure cookie) |
-| `AUTH_APP_SLUG` | `winerr` | This app's slug in the SSO catalogue |
+| `APP_URL` | — (required) | Public address of the app |
+| `OIDC_ISSUER` | — (required) | The OpenID Connect provider |
+| `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` | — (required) | This app's client there |
+| `OIDC_SCOPES` | `openid profile email` | Scopes asked for |
 | `AUTH_SECRET` | — (required) | Encryption key of the per-user AI settings — see above |
-
-`AUTH_TRUST_HOST` and `REGISTER_EMAIL_WHITELIST` are no longer used.
-
-Installing: `limperiam-auth-client` comes from its Git repository and is
-compiled at install time — `pnpm-workspace.yaml` lists it under
-`onlyBuiltDependencies`, without which pnpm 10 skips that step and the package
-installs empty.

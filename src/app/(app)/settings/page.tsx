@@ -1,5 +1,4 @@
 import { headers } from "next/headers";
-import { logoutUrl } from "limperiam-auth-client";
 import { auth } from "@/auth/session";
 import { redirect } from "next/navigation";
 import { getSettingsState } from "@/settings/queries";
@@ -35,9 +34,9 @@ export default async function SettingsPage() {
       <h2 className="section-title">{t.settings.ai}</h2>
       <SettingsForm state={state} />
 
-      {/* POST, never a link: limperiam-auth's logout refuses GET, so that an
-          <img> on a third-party site can't sign people out of every app. */}
-      <form method="post" action={logoutUrl()} className="row-between" style={{ marginTop: 12 }}>
+      {/* POST, never a link: sign-out refuses GET, so that an <img> on a
+          third-party site can't sign people out. */}
+      <form method="post" action="/auth/logout" className="row-between" style={{ marginTop: 12 }}>
         <span className="muted small">{session.user.name} · {session.user.email}</span>
         <button className="btn btn-quiet">{t.settings.signOut}</button>
       </form>

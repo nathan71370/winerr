@@ -78,6 +78,13 @@
       "when": 1796749416920,
       "tag": "0010_spotty_mentor",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796905752250,
+      "tag": "0011_late_thunderbolt",
+      "breakpoints": true
     }
   ]
 }

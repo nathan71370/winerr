@@ -1,21 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { loginUrl } from "limperiam-auth-client";
+import { oidc } from "@/auth/oidc";
 
 /**
- * `/login` now hands over to limperiam-auth. Kept as a route so every
+ * `/login` hands over to the OpenID Connect sign-in. Kept as a route so every
  * existing `redirect("/login")` in pages and actions still works unchanged.
  *
- * The return address is built from the `Host` header, never from
+ * The address is built on the configured public address, never on
  * `request.url`: inside the container the standalone server listens on
- * `0.0.0.0:3000`, and an address derived from the request URL can point there
- * instead of the public domain — limperiam-auth would refuse it and drop the
- * person on the dashboard. Always https: Traefik terminates TLS and the
- * session cookie is `Secure`.
+ * `0.0.0.0:3000`.
  */
 export function GET(request: NextRequest) {
-  const host = request.headers.get("host") ?? "winerr.limperiam.com";
-  const next = request.nextUrl.searchParams.get("next") ?? "/";
-  // Local paths only: `//evil.example` is protocol-relative and would leave the site.
-  const path = next.startsWith("/") && !next.startsWith("//") ? next : "/";
-  return NextResponse.redirect(loginUrl(`https://${host}${path}`));
+  const auth = oidc();
+  // `loginPath` keeps local paths only.
+  return NextResponse.redirect(new URL(auth.loginPath(request.nextUrl.searchParams.get("next") ?? "/"), auth.config.appUrl));
 }

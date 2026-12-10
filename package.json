@@ -21,7 +21,7 @@
     "@modelcontextprotocol/sdk": "^1.32.2",
     "csv-parse": "^7.0.3",
     "drizzle-orm": "^0.45.4",
-    "limperiam-auth-client": "github:nathan71370/limperiam-auth-client",
+    "oidc-app-auth": "https://github.com/nathan71370/oidc-app-auth/archive/refs/tags/v0.2.1.tar.gz",
     "next": "16.5.1",
     "postgres": "^3.4.9",
     "react": "19.3.1",

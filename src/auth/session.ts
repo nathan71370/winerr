@@ -1,45 +1,48 @@
 import { cache } from "react";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq, sql } from "drizzle-orm";
-import { fetchSession, AuthUnavailableError, SESSION_COOKIE } from "limperiam-auth-client";
+import { currentSession } from "oidc-app-auth/next";
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { appSlug, canUseApp } from "@/auth/access";
+import { oidc } from "@/auth/oidc";
+import { decideLink, subjectKey } from "@/auth/link";
 
 export type Session = { user: { id: string; email: string; name: string } };
 
+/** The person cannot be given a local account (see `decideLink`). */
+export class AccountLinkError extends Error {}
+
 /**
- * Finds (or creates) the local `users` row of someone authenticated by
- * limperiam-auth.
+ * Finds (or creates) the local `users` row of someone authenticated by the
+ * provider: by subject once linked, by email (case-insensitive) the first
+ * time — see `src/auth/link.ts` for why.
  *
- * The table and its uuids are KEPT from the Auth.js days: every bottle, cave,
- * review and the encrypted per-user AI settings point at them, so renumbering
- * would hand a whole cellar to someone else. The only data both sides share is
- * the email, hence the lookup — case-insensitive, so an address once
- * registered as `Pote@…` still lands on the row the SSO reports as `pote@…`.
- *
- * The SSO pseudo is the source of truth for the display name, copied into
+ * The provider's display name is the source of truth, copied into
  * `users.name` whenever it changed. `password_hash` is simply no longer used.
  */
-export async function resolveLocalUser(email: string, name: string): Promise<Session["user"]> {
-  const find = async () =>
-    (
-      await db
-        .select({ id: users.id, email: users.email, name: users.name })
-        .from(users)
-        .where(sql`lower(${users.email}) = lower(${email})`)
-        .orderBy(users.createdAt)
-        .limit(1)
-    )[0];
+export async function resolveLocalUser(subject: string, email: string | undefined, name: string): Promise<Session["user"]> {
+  const columns = { id: users.id, email: users.email, name: users.name, oidcSubject: users.oidcSubject };
+  const bySubject = async () => (await db.select(columns).from(users).where(eq(users.oidcSubject, subject)).limit(1))[0];
+  const byEmail = async () =>
+    email === undefined
+      ? undefined
+      : (await db.select(columns).from(users).where(sql`lower(${users.email}) = lower(${email})`).orderBy(users.createdAt).limit(1))[0];
 
-  let row = await find();
+  let row = await bySubject();
   if (!row) {
-    // `onConflictDoNothing`: two first requests from the same person would
-    // both try to insert; whoever wins, we read the row back.
-    await db.insert(users).values({ email, name }).onConflictDoNothing();
-    row = await find();
-    if (!row) throw new Error(`Could not create the local user for ${email}`);
+    const decision = decideLink(undefined, await byEmail(), email);
+    if (decision.kind === "no-email") throw new AccountLinkError("the provider sent no email address (is the `email` scope granted?)");
+    if (decision.kind === "conflict") throw new AccountLinkError("this email address belongs to an account linked to another identity");
+    if (decision.kind === "link") {
+      // `IS NULL` again in the statement: two first sign-ins must not both claim the row.
+      await db.update(users).set({ oidcSubject: subject }).where(sql`${users.id} = ${decision.id} and ${users.oidcSubject} is null`);
+    } else if (decision.kind === "create") {
+      // `onConflictDoNothing`: two first requests from the same person would
+      // both try to insert; whoever wins, we read the row back.
+      await db.insert(users).values({ email: email!, name, oidcSubject: subject }).onConflictDoNothing();
+    }
+    row = await bySubject();
+    if (!row) throw new AccountLinkError("could not create or link the local account");
   }
 
   if (row.name !== name) {
@@ -50,32 +53,27 @@ export async function resolveLocalUser(email: string, name: string): Promise<Ses
 }
 
 /**
- * Drop-in replacement for Auth.js's `auth()`: same `{ user: { id } }` shape,
- * `null` when nobody is signed in — so every page and action keeps its
- * `if (!session?.user?.id) …` untouched.
+ * Same `{ user: { id } }` shape as ever, `null` when nobody is signed in — so
+ * every page and action keeps its `if (!session?.user?.id) …` untouched.
  *
  * Two cases do NOT return `null`, because `null` makes callers redirect to
- * `/login`, and for them the sign-in page would only send them straight back:
- * - limperiam-auth unreachable → `/auth-error` (the sign-in page is served by
- *   the very service that is down);
- * - signed in, but winerr isn't open to any of their groups → `/forbidden`.
+ * `/login`, which would only send them straight back:
+ * - the provider cannot be reached to renew the session → `/auth-error`;
+ * - the person cannot be given a local account → `/auth-error` too.
  *
- * Deduplicated per request with React `cache`. No cache across requests: the
- * token is checked every time, so a disabled account is out immediately.
+ * Deduplicated per request with React `cache`. The session itself was checked
+ * (and renewed if needed) by the proxy for this very request.
  */
 export const auth = cache(async (): Promise<Session | null> => {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-
-  let payload;
+  const config = oidc().config;
+  const check = await currentSession(oidc());
+  if (check.status === "unavailable") redirect("/auth-error");
+  if (check.status !== "ok") return null;
   try {
-    payload = await fetchSession(token);
+    return { user: await resolveLocalUser(subjectKey(config.issuer, check.user.sub), check.user.email, check.user.name) };
   } catch (err) {
-    if (err instanceof AuthUnavailableError) redirect("/auth-error");
-    throw err;
+    if (!(err instanceof AccountLinkError)) throw err;
+    console.error("[winerr] sign-in refused:", err.message);
+    redirect("/auth-error");
   }
-
-  if (!payload) return null;
-  if (!canUseApp(payload, appSlug())) redirect("/forbidden");
-
-  return { user: await resolveLocalUser(payload.email, payload.pseudo) };
 });
