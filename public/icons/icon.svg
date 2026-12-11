@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#000"/>
+  <g transform="translate(256 256) scale(1) translate(-256 -256)">
+    <!-- glass: bowl, stem, foot -->
+    <path d="M150 92h212v92a106 106 0 0 1-212 0z" fill="#fff"/>
+    <rect x="240" y="276" width="32" height="120" fill="#fff"/>
+    <rect x="172" y="386" width="168" height="34" rx="17" fill="#fff"/>
+    <!-- the label stuck on the glass -->
+    <g transform="translate(350 206) rotate(-7)"><rect x="-50" y="-50" width="100" height="100" rx="25" fill="#f5b921"/></g>
+  </g>
+</svg>
