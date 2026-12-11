@@ -18,7 +18,7 @@ export function SettingsForm({ state: initial }: { state: SettingsState }) {
   ];
 
   return (
-    <form action={action} className="block form">
+    <form action={action} className="surface-block form">
       <p className="small muted">{s.aiHint}</p>
       <fieldset>
         <legend>{s.provider}</legend>

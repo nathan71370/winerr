@@ -192,12 +192,6 @@ importers:
       '@anthropic-ai/sdk':
         specifier: ^1.19.0
         version: 1.19.0(zod@4.6.7)
-      '@fontsource-variable/bricolage-grotesque':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource-variable/figtree':
-        specifier: ^5.3.1
-        version: 5.3.1
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(supports-color@7.2.0)(zod@4.6.7)
@@ -208,8 +202,8 @@ importers:
         specifier: ^0.45.4
         version: 0.45.4(@opentelemetry/api@1.10.0)(postgres@4.3.0)
       inkrr:
-        specifier: https://github.com/nathan71370/inkrr/archive/refs/tags/v0.2.2.tar.gz
-        version: https://github.com/nathan71370/inkrr/archive/refs/tags/v0.2.2.tar.gz(react@19.3.1)
+        specifier: https://github.com/nathan71370/inkrr/archive/refs/tags/v0.4.0.tar.gz
+        version: https://github.com/nathan71370/inkrr/archive/refs/tags/v0.4.0.tar.gz(react@19.3.1)
       next:
         specifier: 16.5.1
         version: 16.5.1(@babel/core@7.29.17(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2202,9 +2196,9 @@ packages:
   inherits@2.0.4:
     resolution: {integrity: sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==}
 
-  inkrr@https://github.com/nathan71370/inkrr/archive/refs/tags/v0.2.2.tar.gz:
-    resolution: {integrity: sha512-rEY5FmspCmPM+ww7iKYz4nhH2mvyKbn6oERSN5+XjXxR+bDawolKKsBsVIlWHmQ3B2rH/2DKgdQ2NghtFNJNaw==, tarball: https://github.com/nathan71370/inkrr/archive/refs/tags/v0.2.2.tar.gz}
-    version: 0.2.2
+  inkrr@https://github.com/nathan71370/inkrr/archive/refs/tags/v0.4.0.tar.gz:
+    resolution: {integrity: sha512-CU4ArqsFui7v3TF8BiACIS/utfRe44jSGHpO0BKorW0h4Oywi46U0z6mhpKN0r8ov2rgCw8X3Goiura6CuBX4w==, tarball: https://github.com/nathan71370/inkrr/archive/refs/tags/v0.4.0.tar.gz}
+    version: 0.4.0
     engines: {node: '>=22'}
     peerDependencies:
       react: '>=19'
@@ -5002,7 +4996,7 @@ snapshots:
 
   inherits@2.0.4: {}
 
-  inkrr@https://github.com/nathan71370/inkrr/archive/refs/tags/v0.2.2.tar.gz(react@19.3.1):
+  inkrr@https://github.com/nathan71370/inkrr/archive/refs/tags/v0.4.0.tar.gz(react@19.3.1):
     dependencies:
       '@fontsource-variable/bricolage-grotesque': 5.3.1
       '@fontsource-variable/figtree': 5.3.1

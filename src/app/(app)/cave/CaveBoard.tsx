@@ -104,7 +104,7 @@ export function CaveBoard({
         />
       )}
 
-      <section className="block" style={{ display: "grid", gap: 10 }}>
+      <section className="surface-block" style={{ display: "grid", gap: 10 }}>
         <h3 style={{ margin: 0 }}>{t.racks.toStore(tray.reduce((s, x) => s + x.unplaced, 0))}</h3>
         {tray.length === 0 ? <p className="small muted">{t.racks.allStored}</p> : (
           <div className="tray">
@@ -134,7 +134,7 @@ function CompartmentPanel({
     <>
       {/* phones only (CSS): dims the board behind the bottom sheet, tap to close */}
       <button type="button" className="panel-scrim" onClick={onClose} aria-label={t.racks.close} />
-      <section className="block panel" role="dialog" aria-label={`${unitName} · ${compartment}`} style={{ display: "grid", gap: 12 }}>
+      <section className="surface-block panel" role="dialog" aria-label={`${unitName} · ${compartment}`} style={{ display: "grid", gap: 12 }}>
         <div className="row-between">
           <h3 style={{ margin: 0, fontSize: 18 }}>{unitName} · {compartment}</h3>
           <button type="button" onClick={onClose} className="link">{t.racks.close}</button>

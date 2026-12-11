@@ -150,6 +150,8 @@ docker compose up -d db  # PostgreSQL on localhost:5432
 pnpm dev                 # http://localhost:3000, migrations run at start
 ```
 
+To look at the app without an identity provider, set `AUTH_MODE=none` in `.env`: there is no sign-in and everyone is the same local person. It is refused in production unless `ALLOW_NO_AUTH=1` is set too.
+
 | Command | |
 | --- | --- |
 | `pnpm test` | Unit tests (Vitest) |

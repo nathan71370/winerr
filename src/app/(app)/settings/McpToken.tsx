@@ -21,7 +21,7 @@ export function McpToken({ url, exists, createdAt, lastUsedAt }: { url: string; 
   };
 
   return (
-    <section className="block" style={{ display: "grid", gap: 12 }}>
+    <section className="surface-block" style={{ display: "grid", gap: 12 }}>
       <p className="small muted">{s.mcpHint}</p>
       <p className="small"><span className="muted">{s.mcpUrl} : </span><code>{url}</code></p>
       {token && (

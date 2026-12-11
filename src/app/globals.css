@@ -1,4 +1,4 @@
-@import 'inkrr/base.css';
+@import 'inkrr/index.css';
 
 /* Winerr. Base styles come from Inkrr (imported in layout.tsx order: fonts, then this file): neutral black
    and white, type first, ONE coloured element: the score (--score), on the
@@ -36,7 +36,7 @@ h1, h2, h3 { overflow-wrap: anywhere; }
 /* ---- cellar: figures ---- */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
 .stat { padding: 14px 16px; border-radius: 14px; background: var(--surface); display: grid; gap: 2px; }
-.stat b { font: 800 26px/1.05 var(--display); letter-spacing: -0.03em; font-stretch: 85%; font-variant-numeric: tabular-nums; }
+.stat b { font: 800 26px/1.05 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .stat span { color: var(--muted); font-size: 13px; font-weight: 500; }
 .stat small { font-size: 13px; font-weight: 600; color: var(--muted); }
 
@@ -57,7 +57,7 @@ a.chip[aria-current='true'] { background: var(--ink); border-color: var(--ink); 
 .row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 14px 12px 12px; border-radius: 14px; background: var(--surface); border: 1px solid transparent; }
 .row:hover { border-color: var(--line); }
 /* The vintage on a tile of the wine's own colour stands in for a label photo. */
-.tile { display: grid; place-items: center; width: 46px; height: 60px; flex: none; border-radius: 9px; background: var(--sunk); color: var(--ink); font: 800 17px/1 var(--display); font-stretch: 85%; font-variant-numeric: tabular-nums; overflow: hidden; }
+.tile { display: grid; place-items: center; width: 46px; height: 60px; flex: none; border-radius: 9px; background: var(--sunk); color: var(--ink); font: 800 17px/1 var(--display); font-variant-numeric: tabular-nums; overflow: hidden; }
 .tile img { width: 100%; height: 100%; object-fit: cover; }
 /* No photo: a drawn bottle in the tile's text colour, the vintage cut out of its label. */
 .tile { --tile-bg: var(--sunk); }
@@ -66,7 +66,7 @@ a.chip[aria-current='true'] { background: var(--ink); border-color: var(--ink); 
 .tile[data-color='rose'] { --tile-bg: var(--wine-rose); }
 .tile[data-color='effervescent'] { --tile-bg: var(--wine-effervescent); }
 .bottle { width: 100%; height: 100%; }
-.bottle-year { fill: var(--tile-bg); font: 800 8.5px/1 var(--display); font-stretch: 85%; letter-spacing: -0.02em; }
+.bottle-year { fill: var(--tile-bg); font: 800 8.5px/1 var(--display); letter-spacing: -0.02em; }
 .bottle-dot { fill: var(--tile-bg); }
 .wine-photo { display: grid; gap: 8px; justify-items: center; flex: none; width: 96px; }
 .photo-tools { display: grid; gap: 4px; justify-items: center; text-align: center; font-size: 13px; }
@@ -83,16 +83,16 @@ a.chip[aria-current='true'] { background: var(--ink); border-color: var(--ink); 
 .status[data-key='young'] { border-style: dashed; }
 .status[data-key='past'] { background: var(--sunk); border-color: var(--sunk); text-decoration: line-through; text-decoration-color: var(--muted); }
 .dashed { padding: 40px 16px; border: 1.5px dashed var(--line); border-radius: 16px; }
-.empty h2 { font: 800 22px/1.1 var(--display); font-stretch: 85%; }
+.empty h2 { font: 800 22px/1.1 var(--display); }
 
 /* ---- wine sheet ---- */
 .wine-head { display: flex; gap: 18px; align-items: flex-start; }
-.wine-head h1 { font: 800 clamp(26px, 3.2vw, 36px)/1.05 var(--display); letter-spacing: -0.03em; font-stretch: 85%; }
+.wine-head h1 { font: 800 clamp(26px, 3.2vw, 36px)/1.05 var(--display); letter-spacing: -0.03em; }
 .wine-head h1 span { display: block; font-weight: 600; font-size: 0.62em; letter-spacing: -0.01em; color: var(--muted); margin-top: 6px; }
 .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .fact { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; background: var(--surface); font-size: 13.5px; font-weight: 500; }
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.big { font: 800 28px/1.05 var(--display); letter-spacing: -0.03em; font-stretch: 85%; font-variant-numeric: tabular-nums; }
+.big { font: 800 28px/1.05 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .lines { display: grid; gap: 8px; }
 .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 12px 14px; border-radius: 14px; background: var(--surface); }
 .line-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

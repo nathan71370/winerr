@@ -19,12 +19,10 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
-    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
-    "@fontsource-variable/figtree": "^5.3.1",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "csv-parse": "^7.0.3",
     "drizzle-orm": "^0.45.4",
-    "inkrr": "https://github.com/nathan71370/inkrr/archive/refs/tags/v0.2.2.tar.gz",
+    "inkrr": "https://github.com/nathan71370/inkrr/archive/refs/tags/v0.4.0.tar.gz",
     "next": "16.5.1",
     "oidc-app-auth": "https://github.com/nathan71370/oidc-app-auth/archive/refs/tags/v0.2.1.tar.gz",
     "postgres": "^4.3.0",

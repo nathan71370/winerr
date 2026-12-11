@@ -41,7 +41,7 @@ export default async function EditBottlePage({ params }: { params: Promise<{ ite
       />
 
       <h2 className="section-title">{t.racks.storage}</h2>
-      <section className="block" style={{ display: "grid", gap: 12 }}>
+      <section className="surface-block" style={{ display: "grid", gap: 12 }}>
         <p className="muted small">{t.racks.unstored(unplaced)}</p>
         {itemPlacements.length > 0 && (
           <ul className="owns" style={{ margin: 0 }}>

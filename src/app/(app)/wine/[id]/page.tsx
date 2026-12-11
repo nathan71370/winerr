@@ -63,7 +63,7 @@ export default async function WinePage({ params }: { params: Promise<{ id: strin
       </div>
 
       <div className="duo">
-        <section className="block">
+        <section className="surface-block">
           <h3>{t.wine.window}</h3>
           {ds ? (
             <>
@@ -77,7 +77,7 @@ export default async function WinePage({ params }: { params: Promise<{ id: strin
         </section>
 
         {(snapshot || canQuote) && (
-          <section className="block">
+          <section className="surface-block">
             <h3>{t.wine.quote}</h3>
             {snapshot?.estimate != null ? (
               <>
@@ -98,7 +98,7 @@ export default async function WinePage({ params }: { params: Promise<{ id: strin
       </div>
 
       <h2 className="section-title">{t.wine.review}</h2>
-      <section className="block">
+      <section className="surface-block">
         <ReviewForm
           wineId={wine.id}
           initialRating={review?.rating != null ? Number(review.rating) : null}

@@ -1,12 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/bricolage-grotesque/wdth.css";
-import "@fontsource-variable/figtree";
 import "./globals.css";
 import { InlineScript } from "@/components/InlineScript";
 import { PwaRegister } from "@/components/PwaRegister";
 import { I18nProvider } from "@/i18n/client";
 import { getLang } from "@/i18n/server";
-import { THEME_INLINE } from "@/theme/inline";
+import { bootScript } from "inkrr";
 
 export const metadata: Metadata = {
   title: "Winerr",
@@ -25,7 +23,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* crossOrigin=use-credentials: the manifest is fetched with cookies,
             otherwise the sign-in proxy would redirect it to the login page. */}
         <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
-        <InlineScript html={THEME_INLINE} />
+        {/* Theme only: the language comes from a cookie, read on the server. */}
+        <InlineScript html={bootScript("winerr", { lang: false })} />
       </head>
       <body>
         <I18nProvider lang={lang}>{children}</I18nProvider>

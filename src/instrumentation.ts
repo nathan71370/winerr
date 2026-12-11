@@ -14,8 +14,11 @@ export async function register() {
     if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set");
     // Throws, naming what is missing (OIDC_ISSUER, OIDC_CLIENT_ID,
     // OIDC_CLIENT_SECRET, APP_URL), rather than at the first visit.
-    const { oidc } = await import("@/auth/oidc");
-    oidc();
+    const { noAuth } = await import("@/auth/mode");
+    if (!noAuth()) {
+      const { oidc } = await import("@/auth/oidc");
+      oidc();
+    }
 
     const { runMigrations } = await import("@/db/migrate");
     await runMigrations();

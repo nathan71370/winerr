@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { users } from "@/db/schema";
 import { oidc } from "@/auth/oidc";
 import { decideLink, subjectKey } from "@/auth/link";
+import { LOCAL_PERSON, noAuth } from "@/auth/mode";
 
 export type Session = { user: { id: string; email: string; name: string } };
 
@@ -65,6 +66,7 @@ export async function resolveLocalUser(subject: string, email: string | undefine
  * (and renewed if needed) by the proxy for this very request.
  */
 export const auth = cache(async (): Promise<Session | null> => {
+  if (noAuth()) return { user: await resolveLocalUser(LOCAL_PERSON.subject, LOCAL_PERSON.email, LOCAL_PERSON.name) };
   const config = oidc().config;
   const check = await currentSession(oidc());
   if (check.status === "unavailable") redirect("/auth-error");

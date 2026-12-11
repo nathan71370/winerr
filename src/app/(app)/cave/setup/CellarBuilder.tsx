@@ -102,7 +102,7 @@ export function CellarBuilder({ units: saved }: { units: CubeRow[] }) {
         <p className="small muted">{t.racks.builderHint}</p>
       </div>
 
-      <aside ref={editorRef} className="block" style={{ scrollMarginTop: 16, display: "grid", gap: 12 }}>
+      <aside ref={editorRef} className="surface-block" style={{ scrollMarginTop: 16, display: "grid", gap: 12 }}>
         {adding ? (
           <>
             <h3 style={{ margin: 0, fontSize: 18 }}>{t.racks.newUnit}</h3>

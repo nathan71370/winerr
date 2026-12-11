@@ -17,7 +17,6 @@ export function pickLang(cookie: string | undefined, acceptLanguage: string | nu
 const fr = {
   locale: "fr-FR",
   nav: { list: "Bouteilles", racks: "Casiers", add: "Ajouter", settings: "Réglages", main: "Navigation principale" },
-  tools: { toDark: "Passer en sombre", toLight: "Passer en clair", lang: "Switch to English", langCode: "FR" },
   colors: { rouge: "Rouge", blanc: "Blanc", rose: "Rosé", effervescent: "Effervescent" } as Record<string, string>,
   size: (ml: number) => (ml === 750 ? "75 cl" : ml === 1500 ? "Magnum" : ml === 375 ? "Demie" : ml === 3000 ? "Jéroboam" : ml >= 1000 ? `${(ml / 1000).toLocaleString("fr-FR")} L` : `${ml / 10} cl`),
   sizes: { 375: "Demie (37,5 cl)", 750: "Bouteille (75 cl)", 1500: "Magnum (1,5 L)", 3000: "Jéroboam (3 L)" } as Record<number, string>,
@@ -108,7 +107,6 @@ export type Dict = typeof fr;
 const en: Dict = {
   locale: "en-GB",
   nav: { list: "Bottles", racks: "Racks", add: "Add", settings: "Settings", main: "Main navigation" },
-  tools: { toDark: "Switch to dark", toLight: "Switch to light", lang: "Passer en français", langCode: "EN" },
   colors: { rouge: "Red", blanc: "White", rose: "Rosé", effervescent: "Sparkling" },
   size: (ml) => (ml === 750 ? "75 cl" : ml === 1500 ? "Magnum" : ml === 375 ? "Half" : ml === 3000 ? "Jeroboam" : ml >= 1000 ? `${(ml / 1000).toLocaleString("en-GB")} L` : `${ml / 10} cl`),
   sizes: { 375: "Half (37.5 cl)", 750: "Bottle (75 cl)", 1500: "Magnum (1.5 L)", 3000: "Jeroboam (3 L)" },
