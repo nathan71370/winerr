@@ -6,12 +6,15 @@
 
 **Your wine cellar: every bottle, where it lies, and when to open it.**
 
-A self-hosted web app to keep track of the wines you own, the ones you drank and what you thought of them.
+Keep track of the wines you own, the ones you drank and what you thought of them, on your own server.
 
 [![CI](https://github.com/nathan71370/winerr/actions/workflows/ci.yml/badge.svg)](https://github.com/nathan71370/winerr/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
+[![Buy me a coffee](https://img.shields.io/badge/buy%20me%20a%20coffee-support-black?logo=buymeacoffee&logoColor=white)](https://buymeacoffee.com/AzRoDoRzA)
 
 </div>
+
+![The cellar: bottles in stock, what they cost and are worth, and each wine with its drink window and score](docs/screenshots/cellar.png)
 
 ## What it does
 
@@ -25,6 +28,14 @@ A self-hosted web app to keep track of the wines you own, the ones you drank and
 - **Several people, one instance**: everyone signs in and has their own cellar, racks, reviews and AI keys.
 - **MCP server**: plug an assistant such as Claude into your cellar, to look things up, add or drink a bottle by talking (see [MCP server](#mcp-server)).
 - **In English or French**, light and dark themes, designed for phones, installable as an app.
+
+| A wine's page | Racks |
+| --- | --- |
+| ![A wine's page: drink window, market price over time, score out of 5 and tasting notes](docs/screenshots/wine.png) | ![Two racks and a diamond shelf, each compartment coloured by the wine it holds, and the bottles still to store](docs/screenshots/racks.png) |
+
+| Dark theme | On a phone |
+| --- | --- |
+| ![The cellar in the dark theme](docs/screenshots/dark.png) | <img src="docs/screenshots/phone.png" width="320" alt="The cellar on a phone, with the navigation bar at the bottom" /> |
 
 ## Install
 
@@ -66,7 +77,7 @@ docker compose --profile seed run --rm -v ./lwin.csv:/lwin.csv seed pnpm db:seed
 
 Without a catalogue, bottles can still be typed in by hand or added by photo.
 
-## Settings
+## Configuration
 
 Everything goes in `.env` (template: [`.env.example`](.env.example)).
 
@@ -147,6 +158,14 @@ pnpm dev                 # http://localhost:3000, migrations run at start
 
 Built with Next.js 16 (App Router, standalone output), React 19, PostgreSQL and Drizzle ORM. `AGENTS.md` holds the notes coding assistants read before touching the code.
 
+Contributions are welcome: open an issue to discuss it, then a pull request with its tests.
+
+## Support
+
+Winerr is free and will stay free. If it is useful to you, you can buy me a coffee.
+
+<a href="https://buymeacoffee.com/AzRoDoRzA"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="60" width="217" /></a>
+
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The wines shown in the screenshots are made up.
