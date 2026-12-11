@@ -207,6 +207,9 @@ importers:
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@opentelemetry/api@1.10.0)(postgres@4.3.0)
+      inkrr:
+        specifier: https://github.com/nathan71370/inkrr/archive/refs/tags/v0.2.2.tar.gz
+        version: https://github.com/nathan71370/inkrr/archive/refs/tags/v0.2.2.tar.gz(react@19.3.1)
       next:
         specifier: 16.5.1
         version: 16.5.1(@babel/core@7.29.17(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2198,6 +2201,16 @@ packages:
 
   inherits@2.0.4:
     resolution: {integrity: sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==}
+
+  inkrr@https://github.com/nathan71370/inkrr/archive/refs/tags/v0.2.2.tar.gz:
+    resolution: {integrity: sha512-rEY5FmspCmPM+ww7iKYz4nhH2mvyKbn6oERSN5+XjXxR+bDawolKKsBsVIlWHmQ3B2rH/2DKgdQ2NghtFNJNaw==, tarball: https://github.com/nathan71370/inkrr/archive/refs/tags/v0.2.2.tar.gz}
+    version: 0.2.2
+    engines: {node: '>=22'}
+    peerDependencies:
+      react: '>=19'
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   internal-slot@1.1.0:
     resolution: {integrity: sha512-4gd7VpWNQNB4UKKCFFVcp1AVv+FMOgs9NKzjHKusc8jTMhd5eL1NqQqOpE0KzMds804/yHlglp3uxgluOqAPLw==}
@@ -4988,6 +5001,13 @@ snapshots:
   imurmurhash@0.1.4: {}
 
   inherits@2.0.4: {}
+
+  inkrr@https://github.com/nathan71370/inkrr/archive/refs/tags/v0.2.2.tar.gz(react@19.3.1):
+    dependencies:
+      '@fontsource-variable/bricolage-grotesque': 5.3.1
+      '@fontsource-variable/figtree': 5.3.1
+    optionalDependencies:
+      react: 19.3.1
 
   internal-slot@1.1.0:
     dependencies:
