@@ -10,7 +10,8 @@ Keep track of the wines you own, the ones you drank and what you thought of them
 
 [![CI](https://github.com/nathan71370/winerr/actions/workflows/ci.yml/badge.svg)](https://github.com/nathan71370/winerr/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
-[![Buy me a coffee](https://img.shields.io/badge/buy%20me%20a%20coffee-support-black?logo=buymeacoffee&logoColor=white)](https://buymeacoffee.com/AzRoDoRzA)
+
+<a href="https://buymeacoffee.com/AzRoDoRzA"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
 
 </div>
 
@@ -162,9 +163,9 @@ Contributions are welcome: open an issue to discuss it, then a pull request with
 
 ## Support
 
-Winerr is free and will stay free. If it is useful to you, you can buy me a coffee.
+Winerr is free and stays that way. If it is useful to you, you can buy me a coffee.
 
-<a href="https://buymeacoffee.com/AzRoDoRzA"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="60" width="217" /></a>
+<a href="https://buymeacoffee.com/AzRoDoRzA"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="48"></a>
 
 ## License
 
