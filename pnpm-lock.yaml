@@ -202,8 +202,8 @@ importers:
         specifier: ^0.45.4
         version: 0.45.4(@opentelemetry/api@1.10.0)(postgres@4.3.0)
       inkrr:
-        specifier: https://github.com/nathan71370/inkrr/archive/refs/tags/v0.4.0.tar.gz
-        version: https://github.com/nathan71370/inkrr/archive/refs/tags/v0.4.0.tar.gz(react@19.3.1)
+        specifier: npm:@azrodorza/inkrr@^0.4.2
+        version: '@azrodorza/inkrr@0.4.2(react@19.3.1)'
       next:
         specifier: 16.5.1
         version: 16.5.1(@babel/core@7.29.17(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -263,6 +263,15 @@ packages:
       zod: ^3.25.0 || ^4.0.0
     peerDependenciesMeta:
       zod:
+        optional: true
+
+  '@azrodorza/inkrr@0.4.2':
+    resolution: {integrity: sha512-1393kGIcC96b6P/3fwhRABqTBaqULCO0e0JC1dKvSLRdwo98nbeQN6xLgRfsRhXKk0RqT//VzPqFWRvx5RnWzQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      react: '>=19'
+    peerDependenciesMeta:
+      react:
         optional: true
 
   '@babel/code-frame@7.29.17':
@@ -2196,16 +2205,6 @@ packages:
   inherits@2.0.4:
     resolution: {integrity: sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==}
 
-  inkrr@https://github.com/nathan71370/inkrr/archive/refs/tags/v0.4.0.tar.gz:
-    resolution: {integrity: sha512-CU4ArqsFui7v3TF8BiACIS/utfRe44jSGHpO0BKorW0h4Oywi46U0z6mhpKN0r8ov2rgCw8X3Goiura6CuBX4w==, tarball: https://github.com/nathan71370/inkrr/archive/refs/tags/v0.4.0.tar.gz}
-    version: 0.4.0
-    engines: {node: '>=22'}
-    peerDependencies:
-      react: '>=19'
-    peerDependenciesMeta:
-      react:
-        optional: true
-
   internal-slot@1.1.0:
     resolution: {integrity: sha512-4gd7VpWNQNB4UKKCFFVcp1AVv+FMOgs9NKzjHKusc8jTMhd5eL1NqQqOpE0KzMds804/yHlglp3uxgluOqAPLw==}
     engines: {node: '>= 0.4'}
@@ -3209,6 +3208,13 @@ snapshots:
       standardwebhooks: 1.3.0
     optionalDependencies:
       zod: 4.6.7
+
+  '@azrodorza/inkrr@0.4.2(react@19.3.1)':
+    dependencies:
+      '@fontsource-variable/bricolage-grotesque': 5.3.1
+      '@fontsource-variable/figtree': 5.3.1
+    optionalDependencies:
+      react: 19.3.1
 
   '@babel/code-frame@7.29.17':
     dependencies:
@@ -4995,13 +5001,6 @@ snapshots:
   imurmurhash@0.1.4: {}
 
   inherits@2.0.4: {}
-
-  inkrr@https://github.com/nathan71370/inkrr/archive/refs/tags/v0.4.0.tar.gz(react@19.3.1):
-    dependencies:
-      '@fontsource-variable/bricolage-grotesque': 5.3.1
-      '@fontsource-variable/figtree': 5.3.1
-    optionalDependencies:
-      react: 19.3.1
 
   internal-slot@1.1.0:
     dependencies:
