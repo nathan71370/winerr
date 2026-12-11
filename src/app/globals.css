@@ -1,4 +1,4 @@
-@import 'inkrr/index.css';
+@import '@azrodorza/inkrr/index.css';
 
 /* Winerr. Base styles come from Inkrr (imported in layout.tsx order: fonts, then this file): neutral black
    and white, type first, ONE coloured element: the score (--score), on the

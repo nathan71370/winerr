@@ -2,8 +2,8 @@
 
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { createTheme, type LangStore } from "inkrr";
-import { LangToggle, ThemeToggle } from "inkrr/react";
+import { createTheme, type LangStore } from "@azrodorza/inkrr";
+import { LangToggle, ThemeToggle } from "@azrodorza/inkrr/react";
 import { LANG_COOKIE } from "@/i18n/dict";
 import { useLang } from "@/i18n/client";
 

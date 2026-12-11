@@ -4,7 +4,7 @@ import { InlineScript } from "@/components/InlineScript";
 import { PwaRegister } from "@/components/PwaRegister";
 import { I18nProvider } from "@/i18n/client";
 import { getLang } from "@/i18n/server";
-import { bootScript } from "inkrr";
+import { bootScript } from "@azrodorza/inkrr";
 
 export const metadata: Metadata = {
   title: "Winerr",
