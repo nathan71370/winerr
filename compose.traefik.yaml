@@ -1,0 +1,32 @@
+# Winerr behind Traefik: no port published by the app, Traefik routes the host
+# name to the container. Used on top of compose.yaml:
+#
+#   docker compose -f compose.yaml -f compose.traefik.yaml up -d --build
+#
+# Settings (in the .env next to it, or in the environment):
+#   WINERR_HOST          required, the host name served (cellar.example.com)
+#   TRAEFIK_NETWORK      Traefik's external Docker network (default: traefik)
+#   TRAEFIK_ENTRYPOINT   https entry point (default: websecure)
+# APP_URL becomes https://<WINERR_HOST>. Everything else is as in compose.yaml.
+services:
+  app:
+    ports: !reset []
+    environment:
+      APP_URL: "https://${WINERR_HOST:?set WINERR_HOST, the host name Winerr is served at}"
+    networks:
+      - default
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${TRAEFIK_NETWORK:-traefik}"
+      - "traefik.http.routers.winerr.rule=Host(`${WINERR_HOST:?set WINERR_HOST, the host name Winerr is served at}`)"
+      - "traefik.http.routers.winerr.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}"
+      - "traefik.http.routers.winerr.tls=true"
+      # If your Traefik gets its certificates from a resolver (Let's Encrypt…), uncomment and name it:
+      # - "traefik.http.routers.winerr.tls.certresolver=letsencrypt"
+      - "traefik.http.services.winerr.loadbalancer.server.port=3000"
+
+networks:
+  traefik:
+    external: true
+    name: "${TRAEFIK_NETWORK:-traefik}"

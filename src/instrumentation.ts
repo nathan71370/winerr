@@ -1,5 +1,5 @@
 // Runs once when the server process starts. We use it to apply database
-// migrations on boot so a fresh deployment (e.g. via Komodo) is self-contained.
+// migrations on boot so a fresh deployment is self-contained.
 // The dynamic import lives INSIDE the `=== "nodejs"` check so Next only bundles
 // the Node-only migration code (postgres driver) for the Node runtime, never edge.
 export async function register() {
@@ -11,6 +11,7 @@ export async function register() {
     // settings are encrypted with (`src/lib/crypto.ts`). Keep the SAME value
     // across deployments, or every stored key becomes undecryptable.
     if (!process.env.AUTH_SECRET) throw new Error("AUTH_SECRET is not set");
+    if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set");
     // Throws, naming what is missing (OIDC_ISSUER, OIDC_CLIENT_ID,
     // OIDC_CLIENT_SECRET, APP_URL), rather than at the first visit.
     const { oidc } = await import("@/auth/oidc");

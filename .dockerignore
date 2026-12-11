@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.github
+.pnpm-store
+.env
+.env.*
+!.env.example
+*.log
+tsconfig.tsbuildinfo
+README.md
+LICENSE

@@ -1,7 +1,13 @@
-ignoredBuiltDependencies:
-  - sharp
-  - unrs-resolver
-# @modelcontextprotocol/sdk pulls cross-spawn for its stdio client (unused
-# here: Winerr only serves HTTP); pinned past its Windows injection advisories.
+# No dependency needs its install script: sharp and esbuild ship prebuilt
+# binaries, unrs-resolver falls back to its own.
+allowBuilds:
+  esbuild: false
+  sharp: false
+  unrs-resolver: false
 overrides:
+  # @modelcontextprotocol/sdk pulls cross-spawn for its stdio client (unused
+  # here: Winerr only serves HTTP); pinned past its Windows injection advisories.
   cross-spawn: ^7.1.1
+  # drizzle-kit still loads its config through the deprecated @esbuild-kit,
+  # which asks for an esbuild with a dev-server advisory (GHSA-67mh-4wv8-2f99).
+  "@esbuild-kit/core-utils>esbuild": ^0.25.0

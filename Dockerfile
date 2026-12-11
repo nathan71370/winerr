@@ -1,5 +1,7 @@
-FROM node:24-alpine AS base
-RUN corepack enable && corepack prepare pnpm@10.30.2 --activate
+FROM node:26-alpine AS base
+# Node 25 and later no longer ship corepack: pnpm is installed with npm.
+# Keep this version in step with "packageManager" in package.json.
+RUN npm install --global pnpm@12.29.0
 
 FROM base AS deps
 WORKDIR /app
@@ -12,7 +14,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN pnpm build
 
-FROM base AS runner
+FROM node:26-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 # Next.js standalone reads HOSTNAME to choose its bind address. Docker sets

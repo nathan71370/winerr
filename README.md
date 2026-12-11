@@ -1,106 +1,152 @@
+<div align="center">
+
+<img src="public/icons/icon-192.png" width="96" alt="" />
+
 # Winerr
 
-Self-hosted wine-cellar tracking web app.
+**Your wine cellar: every bottle, where it lies, and when to open it.**
 
-## Stack
-Next.js 16 (App Router, standalone) · PostgreSQL · Drizzle ORM · OpenID Connect sign-in · Vitest. Package manager: **pnpm**.
+A self-hosted web app to keep track of the wines you own, the ones you drank and what you thought of them.
 
-## Develop
+[![CI](https://github.com/nathan71370/winerr/actions/workflows/ci.yml/badge.svg)](https://github.com/nathan71370/winerr/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
+
+</div>
+
+## What it does
+
+- **Your cellar at a glance**: bottles and wines in stock, what you paid, what it is worth today. Search by name, region or grape; filter by colour, region and drink window; sort by vintage, price, score or "drink before".
+- **Add a bottle in a few seconds**: type a name and pick it from the built-in catalogue, or take a photo of the label and let the AI read it. Details (region, grapes, colour) can be filled in from the web. Halves, magnums and jeroboams are handled.
+- **Racks**: draw your own racks (grids or diamonds, side by side or stacked), give each bottle a compartment, and find it again from the wine's page.
+- **Drink windows**: each wine is too young, at its peak, to drink soon or past it, so nothing is forgotten at the back.
+- **Market price**: an estimate per wine, refreshed in the background, with its history over time.
+- **Scores and tasting notes**: a score out of 5 and your notes for each wine, kept after the last bottle is gone.
+- **Bottle photos**: found on the web when a bottle is added, replaceable with your own.
+- **Several people, one instance**: everyone signs in and has their own cellar, racks, reviews and AI keys.
+- **MCP server**: plug an assistant such as Claude into your cellar, to look things up, add or drink a bottle by talking (see [MCP server](#mcp-server)).
+- **In English or French**, light and dark themes, designed for phones, installable as an app.
+
+## Install
+
+You need Docker, and an **OpenID Connect provider** for sign-in (Authentik, Keycloak, Pocket ID, Authelia…): Winerr has no passwords of its own (see [Sign-in](#sign-in)).
+
 ```bash
-pnpm install
-cp .env.example .env   # then fill in values
-pnpm db:migrate        # requires a running Postgres (see compose.yaml)
-pnpm dev
+git clone https://github.com/nathan71370/winerr.git
+cd winerr
+cp .env.example .env    # then fill it in
+docker compose up -d --build
 ```
 
-## Test
+Then open http://localhost:3000. The database schema is created and migrated by the app itself when it starts.
+
+Behind Traefik, add [`compose.traefik.yaml`](compose.traefik.yaml): it stops publishing the port and routes `WINERR_HOST` to the app.
+
 ```bash
-pnpm test
+docker compose -f compose.yaml -f compose.traefik.yaml up -d --build
 ```
 
-## Deploy
-Built as a Docker image and run via Docker Compose (`compose.yaml`), managed through Komodo. Point a Komodo Stack at this repo — it reads `compose.yaml` by default. See `docs/superpowers/` for the design spec and implementation plan.
+> [!IMPORTANT]
+> As soon as Winerr is reachable from outside your machine, serve it over **https** behind a reverse proxy and set `APP_URL` to its public address.
 
-Migrations run automatically on server boot (`src/instrumentation.ts`), so a fresh deploy self-applies the schema — no manual `pnpm db:migrate` step is needed (that command remains available for local development).
+All the data lives in the PostgreSQL volume `winerr_pgdata`: back it up (for example with `docker compose exec db pg_dump -U winerr winerr`), together with your `AUTH_SECRET`.
 
-## AI (per account)
-Photo label identification, web enrichment, drink-window estimates and market
-quotes run on **each user's own API keys**, configured in the app under
-**Réglages** (`/settings`) — not via environment variables. Keys are stored
-encrypted (AES-256-GCM derived from `AUTH_SECRET`). **Keep `AUTH_SECRET` unchanged
-across deployments**: it does not sign sessions, but changing it makes every
-stored key undecryptable.
+### The catalogue
 
-- **Provider — Claude (paid, the most accurate):** a key from the
-  [Claude Console](https://platform.claude.com) covers label reading, drink
-  windows, web details and market quotes: Claude searches the web itself. Each lookup is one API call with web search (a few cents on the
-  default model, `claude-opus-5-5`; set `ANTHROPIC_MODEL` to change it).
-- **Provider — Mistral (free, recommended in the EU):** get a free key at
-  [console.mistral.ai](https://console.mistral.ai) (no card). Gemini is also
-  supported but its free tier is unavailable for EU-served apps (paid in
-  Europe); get a key at [Google AI Studio](https://aistudio.google.com).
-- **Tavily** (free, no card — [tavily.com](https://tavily.com)): required for
-  bottle photos, web enrichment and market quotes, together with a Mistral key.
+Name search when adding a bottle reads a reference catalogue, empty at first. Fill it once:
 
-**Bottle photos** are fetched by the server whenever a bottle is added — from
-the form, the MCP server or an import — and for the whole cellar when AI
-settings are saved (or with the MCP tool `fetch_missing_photos`). They come
-from Tavily's image search; with Claude as the provider, Claude looks at the
-candidates and keeps the one that shows the right wine, or none. Without a
-Tavily key Claude falls back on the pages its own search finds, which works
-less often: most wine shops refuse requests that come from a server. A wine
-with no photo shows a drawn bottle in its colour; a search that found nothing
-is not run again by itself. On a wine's page a photo can be replaced with
-one's own, removed, or searched for again.
+```bash
+docker compose --profile seed run --rm seed
+```
 
-Without keys, an account still works fully for manual entry and name search —
-the photo/enrichment blocks link to `/settings` instead, and drink windows
-show "—". Market quotes are shared catalog data: once any account has produced
-a quote for a wine, every holder sees it. The background price refresher sweeps
-per user, quoting each user's in-cellar wines with their own keys
-(`PRICE_REFRESH_DAYS`, default 30, stays a global env setting).
+This loads the wines of the public [Wine Enthusiast reviews dataset](https://www.kaggle.com/datasets/zynicide/wine-reviews) (130,000 reviews). If you have an export of the [Liv-ex LWIN](https://www.liv-ex.com/lwin/) database, load it on top:
 
-## Assistant access (MCP)
-Winerr serves a [Model Context Protocol](https://modelcontextprotocol.io) server
-at `/mcp` (streamable HTTP, stateless), so an assistant such as Claude can read
-a cellar and keep it up to date: `get_cellar`, `get_wine`, `add_bottle`,
-`update_bottle`, `drink_bottle`, `remove_bottle`, `rate_wine`, `get_stats`, `fetch_missing_photos`.
+```bash
+docker compose --profile seed run --rm -v ./lwin.csv:/lwin.csv seed pnpm db:seed:lwin /lwin.csv
+```
 
-Each user creates their own token under **Settings → Assistant (MCP)**. It is
-shown once; only its SHA-256 is stored. A token opens `/mcp` only, and only its
-owner's cellar. `/mcp` sits outside the SSO redirect — the token is the
-authentication — so send it as `Authorization: Bearer <token>`:
+Without a catalogue, bottles can still be typed in by hand or added by photo.
+
+## Settings
+
+Everything goes in `.env` (template: [`.env.example`](.env.example)).
+
+| Variable | Default | Role |
+| --- | --- | --- |
+| `POSTGRES_PASSWORD` | required | Password of the bundled database |
+| `AUTH_SECRET` | required | Encryption key of the per-user AI keys (`openssl rand -base64 32`). **Never change it**: every stored key would become unreadable. It does not sign sessions |
+| `APP_URL` | `http://localhost:3000` | Public address of the app |
+| `OIDC_ISSUER` | required | Your OpenID Connect provider |
+| `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` | `winerr` / required | This app's client there |
+| `OIDC_SCOPES` | `openid profile email` | Scopes asked for |
+| `OIDC_ALLOWED_GROUPS` | everyone | Comma-separated groups allowed in, when the provider does not already restrict the client |
+| `WINERR_HOST` | — | Host name served, with `compose.traefik.yaml` |
+| `WINERR_PORT` / `POSTGRES_PORT` | `3000` / `5432` | Ports published on the host (the database on localhost only) |
+| `PRICE_REFRESH_DAYS` | `30` | Age after which a market price is estimated again |
+| `ANTHROPIC_MODEL` / `MISTRAL_MODEL` / `GEMINI_MODEL` | built-in | Pin a model for the whole instance |
+
+## Sign-in
+
+People sign in through your OpenID Connect provider, with [oidc-app-auth](https://github.com/nathan71370/oidc-app-auth) (authorization code + PKCE, session in an encrypted cookie of this app only).
+
+- Register a client at the provider with the redirect URI `<APP_URL>/auth/callback` and the post-logout redirect URI `<APP_URL>/`. Who may sign in is decided there, or with `OIDC_ALLOWED_GROUPS`.
+- Each person gets a local account, found by the provider's subject, or the first time by email (case-insensitive). The scope `email` is therefore required, and the provider's addresses must be trustworthy.
+- If the provider does not answer when a session must be renewed, pages show `/auth-error` rather than looping through sign-in.
+
+## AI
+
+Reading a label from a photo, filling in details from the web, drink windows and market prices run on **each user's own API keys**, entered in the app under **Settings** and stored encrypted (AES-256-GCM). Nothing is configured on the server, and an account without keys still works fully by hand.
+
+| Provider | Cost | What it covers |
+| --- | --- | --- |
+| **Claude** ([Claude Console](https://platform.claude.com)) | Paid, the most accurate | Everything, with one key: Claude searches the web itself. A lookup costs a few cents on the default model, `claude-opus-5-5` |
+| **Mistral** ([console.mistral.ai](https://console.mistral.ai)) | Free, no card | Labels and drink windows. Web details and market prices need a Tavily key as well |
+| **Gemini** ([Google AI Studio](https://aistudio.google.com)) | Free tier not available to apps served from the EU | Same as Mistral |
+| **Tavily** ([tavily.com](https://tavily.com)) | Free, no card | Web search for Mistral and Gemini, and bottle photos for every provider |
+
+**Bottle photos** are fetched by the server when a bottle is added (from the form, the MCP server or an import), and for the whole cellar when AI settings are saved. They come from Tavily's image search; with Claude, the candidates are looked at and only a photo of the right wine is kept. Without a Tavily key, Claude falls back on the pages its own search finds, which works less often: most wine shops refuse requests that come from a server. A wine without a photo shows a drawn bottle in its colour.
+
+**Market prices** are shared between accounts: once anyone's keys have produced a quote for a wine, everyone who holds it sees it. The background refresh quotes each user's wines with their own keys.
+
+## MCP server
+
+Winerr serves a [Model Context Protocol](https://modelcontextprotocol.io) server at `/mcp` (streamable HTTP, stateless), so an assistant can read a cellar and keep it up to date.
+
+| Tool | What it does |
+| --- | --- |
+| `get_cellar` | The bottles, with filters |
+| `get_wine` | One wine: its sheet, your bottles of it, your review |
+| `get_stats` | Counts, value, breakdowns |
+| `add_bottle` / `update_bottle` / `remove_bottle` | Manage bottles |
+| `drink_bottle` | Mark a bottle as drunk |
+| `rate_wine` | Score and tasting notes |
+| `fetch_missing_photos` | Search for the photos and drink windows still missing |
+
+Each person creates their own token under **Settings → Assistant (MCP)**. It is shown once; only its SHA-256 is stored. A token opens `/mcp` only, and only its owner's cellar. `/mcp` is not behind the sign-in redirect, the token is the authentication:
 
 ```bash
 claude mcp add --transport http winerr https://your-host/mcp --header "Authorization: Bearer winerr_…"
 ```
 
-## Interface
-House design system (neutral black and white, Bricolage Grotesque + Figtree,
-light and dark, the score as the one coloured element), in French and English:
-the device language by default, the header button to switch.
+## Development
 
-## Sign-in (OpenID Connect)
-Winerr has no passwords or registration of its own: people sign in through
-your OpenID Connect provider, with
-[oidc-app-auth](https://github.com/nathan71370/oidc-app-auth) (authorization
-code + PKCE, session in an encrypted cookie of this app only).
+Node.js 26 and pnpm (the version in `package.json`).
 
-- Register a client at the provider with the redirect URI
-  `<APP_URL>/auth/callback` and the post-logout redirect URI `<APP_URL>/`.
-  Who may sign in is decided there (or with `OIDC_ALLOWED_GROUPS`).
-- Each person gets a local account, found by the provider's subject. The
-  first time, an existing account is matched by email (case-insensitive), so
-  every cellar, cave, review and AI setting keeps its owner; the scope `email`
-  is therefore required, and the provider's addresses must be trustworthy.
-  The display name follows the provider. `users.password_hash` is unused.
-- If the provider doesn't answer when a session must be renewed, pages show
-  `/auth-error` rather than looping through sign-in.
+```bash
+pnpm install
+cp .env.example .env     # then fill it in
+docker compose up -d db  # PostgreSQL on localhost:5432
+pnpm dev                 # http://localhost:3000, migrations run at start
+```
 
-| Variable | Default | Role |
-|---|---|---|
-| `APP_URL` | — (required) | Public address of the app |
-| `OIDC_ISSUER` | — (required) | The OpenID Connect provider |
-| `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` | — (required) | This app's client there |
-| `OIDC_SCOPES` | `openid profile email` | Scopes asked for |
-| `AUTH_SECRET` | — (required) | Encryption key of the per-user AI settings — see above |
+| Command | |
+| --- | --- |
+| `pnpm test` | Unit tests (Vitest) |
+| `pnpm lint` / `pnpm typecheck` | ESLint, TypeScript |
+| `pnpm build` | Production build |
+| `pnpm db:generate` | Create a migration after changing `src/db/schema.ts` |
+
+Built with Next.js 16 (App Router, standalone output), React 19, PostgreSQL and Drizzle ORM. `AGENTS.md` holds the notes coding assistants read before touching the code.
+
+## License
+
+[MIT](LICENSE)

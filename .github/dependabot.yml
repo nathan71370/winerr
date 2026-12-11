@@ -1,4 +1,4 @@
-# Dependabot only opens pull requests: nothing reaches production until one is merged.
+# Dependabot only opens pull requests: nothing is released until one is merged.
 # Security fixes are proposed as soon as they exist. Routine updates come once a week,
 # grouped, and only for versions that have been out for a few days (cooldown).
 version: 2
@@ -14,7 +14,26 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # eslint-config-next (through eslint-plugin-react, -import and -jsx-a11y,
+      # and typescript-eslint) supports eslint 9 and typescript < 6.1 at most.
+      # Lift these once it follows.
+      - dependency-name: eslint
+        update-types: [version-update:semver-major]
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 5
+    ignore:
+      # Odd Node.js releases never become LTS: stay on even ones.
+      - dependency-name: node
+        versions: ["27.x", "29.x", "31.x"]
+  - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly

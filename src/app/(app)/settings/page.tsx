@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import { auth } from "@/auth/session";
 import { redirect } from "next/navigation";
 import { getSettingsState } from "@/settings/queries";
@@ -16,7 +15,8 @@ export default async function SettingsPage() {
   const [state, token] = await Promise.all([getSettingsState(userId), tokenState(userId)]);
   // Formatted here, not in the client component: its time zone could differ by a day and break hydration.
   const date = (d: Date) => d.toLocaleDateString(t.locale, { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
-  const host = (await headers()).get("host") ?? "winerr.limperiam.com";
+  // The public address, as given to the sign-in (required at boot): the request's Host header could be a proxy's.
+  const origin = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 
   return (
     <div className="page page-narrow">
@@ -27,7 +27,7 @@ export default async function SettingsPage() {
 
       <h2 className="section-title">{t.settings.mcp}</h2>
       <McpToken
-        url={`https://${host}/mcp`} exists={token.exists}
+        url={`${origin}/mcp`} exists={token.exists}
         createdAt={token.createdAt ? date(token.createdAt) : null} lastUsedAt={token.lastUsedAt ? date(token.lastUsedAt) : null}
       />
 

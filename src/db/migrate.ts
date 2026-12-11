@@ -13,7 +13,8 @@ export async function runMigrations(): Promise<void> {
   }
 
   // Dedicated single connection for migrations.
-  const sql = postgres(url, { max: 1 });
+  // Notices ("already exists, skipping") are expected on every boot after the first.
+  const sql = postgres(url, { max: 1, onnotice: () => {} });
   try {
     const maxAttempts = 10;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {

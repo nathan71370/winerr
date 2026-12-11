@@ -1,26 +1,41 @@
+# Winerr and its PostgreSQL database, built from this repository.
+#
+#   cp .env.example .env      then fill it in
+#   docker compose up -d --build
+#
+# The app listens on http://localhost:3000 (WINERR_PORT to change it). Serve it
+# over https behind a reverse proxy as soon as it leaves your machine: with
+# Traefik, add compose.traefik.yaml.
 services:
   app:
     build: .
-    networks:
-      - default
-      - traefik
+    ports:
+      - "${WINERR_PORT:-3000}:3000"
     environment:
-      DATABASE_URL: postgres://winerr:${POSTGRES_PASSWORD}@db:5432/winerr
+      DATABASE_URL: postgres://winerr:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/winerr
       # Not a session secret: the key the per-user AI settings are encrypted
       # with. Keep the SAME value, or every stored key becomes undecryptable.
-      AUTH_SECRET: ${AUTH_SECRET}
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET}
       # Sign-in: OpenID Connect. Register at the provider the redirect URI
       # <APP_URL>/auth/callback and the post-logout redirect URI <APP_URL>/.
-      APP_URL: ${APP_URL:-https://winerr.limperiam.com}
-      OIDC_ISSUER: ${OIDC_ISSUER:-https://auth.limperiam.com}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      OIDC_ISSUER: ${OIDC_ISSUER:?set OIDC_ISSUER}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-winerr}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?set OIDC_CLIENT_SECRET}
+      OIDC_SCOPES: ${OIDC_SCOPES:-openid profile email}
+      OIDC_ALLOWED_GROUPS: ${OIDC_ALLOWED_GROUPS:-}
+      # Optional: pin a model for the whole instance, and how often market
+      # prices are estimated again (days).
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      MISTRAL_MODEL: ${MISTRAL_MODEL:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      PRICE_REFRESH_DAYS: ${PRICE_REFRESH_DAYS:-30}
     depends_on:
       db:
-        # service_started (not service_healthy): the health-gate is only honored
+        # service_started (not service_healthy): the health gate is only honored
         # by `docker compose up` and leaves the app stuck in "Created" under some
-        # orchestrators (e.g. Komodo). The app tolerates the DB not being ready —
-        # the Postgres connection is lazy and /auth-error needs no DB — so ordering by
+        # orchestrators. The app tolerates the DB not being ready — the Postgres
+        # connection is lazy and /auth-error needs no DB — so ordering by
         # container start is enough.
         condition: service_started
     healthcheck:
@@ -33,20 +48,15 @@ services:
       retries: 5
       start_period: 40s
     restart: unless-stopped
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.winerr.entrypoints=websecure"
-      - "traefik.http.routers.winerr.tls=true"
-      - "traefik.http.routers.winerr.rule=Host(`winerr.limperiam.com`)"
-      - "traefik.http.services.winerr.loadbalancer.server.port=3000"
 
   db:
     image: postgres:16-alpine
+    # Reachable from this machine only, for local development and backups.
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     environment:
       POSTGRES_USER: winerr
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
       POSTGRES_DB: winerr
     volumes:
       - winerr_pgdata:/var/lib/postgresql/data
@@ -58,10 +68,10 @@ services:
       start_period: 30s
     restart: unless-stopped
 
-  # One-off reference-data seeder (does NOT run on normal `up` — it's behind a
-  # profile). Uses the `builder` image stage, which has the source + tsx.
-  # Run once after deploy:  docker compose --profile seed run --rm seed
-  # (defaults to the free winemag dataset; pass a path/URL to override, e.g.
+  # One-off reference-data seeder (does NOT run on a normal `up`: it is behind
+  # a profile). Uses the `builder` image stage, which has the source and tsx.
+  # Run once after the first start:  docker compose --profile seed run --rm seed
+  # (defaults to a public wine-review dataset; pass a path or URL to override:
   #  docker compose --profile seed run --rm seed pnpm db:seed:winemag <url>)
   seed:
     build:
@@ -71,18 +81,11 @@ services:
       - seed
     command: ["pnpm", "db:seed:winemag"]
     environment:
-      DATABASE_URL: postgres://winerr:${POSTGRES_PASSWORD}@db:5432/winerr
+      DATABASE_URL: postgres://winerr:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/winerr
     depends_on:
       db:
         condition: service_started
-    networks:
-      - default
     restart: "no"
 
 volumes:
   winerr_pgdata:
-
-networks:
-  default:
-  traefik:
-    external: true
