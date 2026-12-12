@@ -9,6 +9,7 @@
 Keep track of the wines you own, the ones you drank and what you thought of them, on your own server.
 
 [![CI](https://github.com/nathan71370/winerr/actions/workflows/ci.yml/badge.svg)](https://github.com/nathan71370/winerr/actions/workflows/ci.yml)
+[![Docker image](https://github.com/nathan71370/winerr/actions/workflows/docker.yml/badge.svg)](https://github.com/nathan71370/winerr/actions/workflows/docker.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
 <a href="https://buymeacoffee.com/AzRoDoRzA"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
@@ -42,11 +43,13 @@ Keep track of the wines you own, the ones you drank and what you thought of them
 
 You need Docker, and an **OpenID Connect provider** for sign-in (Authentik, Keycloak, Pocket ID, Authelia…): Winerr has no passwords of its own (see [Sign-in](#sign-in)).
 
+The image is prebuilt for `linux/amd64` and `linux/arm64`, and published as `ghcr.io/nathan71370/winerr`: nothing to clone or build. Winerr needs a PostgreSQL database next to it, so it is started with Docker Compose:
+
 ```bash
-git clone https://github.com/nathan71370/winerr.git
-cd winerr
-cp .env.example .env    # then fill it in
-docker compose up -d --build
+curl -O https://raw.githubusercontent.com/nathan71370/winerr/main/compose.yaml
+curl -o .env https://raw.githubusercontent.com/nathan71370/winerr/main/.env.example
+# fill in .env, then
+docker compose up -d
 ```
 
 Then open http://localhost:3000. The database schema is created and migrated by the app itself when it starts.
@@ -54,8 +57,10 @@ Then open http://localhost:3000. The database schema is created and migrated by 
 Behind Traefik, add [`compose.traefik.yaml`](compose.traefik.yaml): it stops publishing the port and routes `WINERR_HOST` to the app.
 
 ```bash
-docker compose -f compose.yaml -f compose.traefik.yaml up -d --build
+docker compose -f compose.yaml -f compose.traefik.yaml up -d
 ```
+
+To build the image from source instead of pulling it, clone the repository and add [`compose.build.yaml`](compose.build.yaml) (`docker compose -f compose.yaml -f compose.build.yaml up -d --build`).
 
 > [!IMPORTANT]
 > As soon as Winerr is reachable from outside your machine, serve it over **https** behind a reverse proxy and set `APP_URL` to its public address.

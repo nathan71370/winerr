@@ -1,7 +1,7 @@
 # Winerr behind Traefik: no port published by the app, Traefik routes the host
 # name to the container. Used on top of compose.yaml:
 #
-#   docker compose -f compose.yaml -f compose.traefik.yaml up -d --build
+#   docker compose -f compose.yaml -f compose.traefik.yaml up -d
 #
 # Settings (in the .env next to it, or in the environment):
 #   WINERR_HOST          required, the host name served (cellar.example.com)

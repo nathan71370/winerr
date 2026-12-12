@@ -1,14 +1,15 @@
-# Winerr and its PostgreSQL database, built from this repository.
+# Winerr and its PostgreSQL database, from the prebuilt image.
 #
 #   cp .env.example .env      then fill it in
-#   docker compose up -d --build
+#   docker compose up -d
 #
 # The app listens on http://localhost:3000 (WINERR_PORT to change it). Serve it
 # over https behind a reverse proxy as soon as it leaves your machine: with
-# Traefik, add compose.traefik.yaml.
+# Traefik, add compose.traefik.yaml. To build the image from source instead of
+# pulling it, add compose.build.yaml.
 services:
   app:
-    build: .
+    image: ghcr.io/nathan71370/winerr:latest
     ports:
       - "${WINERR_PORT:-3000}:3000"
     environment:
@@ -69,14 +70,13 @@ services:
     restart: unless-stopped
 
   # One-off reference-data seeder (does NOT run on a normal `up`: it is behind
-  # a profile). Uses the `builder` image stage, which has the source and tsx.
+  # a profile). Uses the `seed` tag of the image: the `builder` stage, which
+  # has the source and tsx.
   # Run once after the first start:  docker compose --profile seed run --rm seed
   # (defaults to a public wine-review dataset; pass a path or URL to override:
   #  docker compose --profile seed run --rm seed pnpm db:seed:winemag <url>)
   seed:
-    build:
-      context: .
-      target: builder
+    image: ghcr.io/nathan71370/winerr:seed
     profiles:
       - seed
     command: ["pnpm", "db:seed:winemag"]
