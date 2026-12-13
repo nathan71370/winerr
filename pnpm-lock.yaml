@@ -193,8 +193,8 @@ importers:
         specifier: ^1.19.0
         version: 1.19.0(zod@4.6.7)
       '@azrodorza/inkrr':
-        specifier: ^0.4.2
-        version: 0.4.2(react@19.3.1)
+        specifier: ^0.5.0
+        version: 0.5.0(react@19.3.1)
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(supports-color@7.2.0)(zod@4.6.7)
@@ -265,8 +265,8 @@ packages:
       zod:
         optional: true
 
-  '@azrodorza/inkrr@0.4.2':
-    resolution: {integrity: sha512-1393kGIcC96b6P/3fwhRABqTBaqULCO0e0JC1dKvSLRdwo98nbeQN6xLgRfsRhXKk0RqT//VzPqFWRvx5RnWzQ==}
+  '@azrodorza/inkrr@0.5.0':
+    resolution: {integrity: sha512-PUevXs9G//ZcdUx4mJVc5FjQiSu2gB39T+WBZey6MhW5IlfHWH3q9CjUqtqj04tMhSRU0+vBCDsJRU4CpkwRdQ==}
     engines: {node: '>=22'}
     peerDependencies:
       react: '>=19'
@@ -3209,7 +3209,7 @@ snapshots:
     optionalDependencies:
       zod: 4.6.7
 
-  '@azrodorza/inkrr@0.4.2(react@19.3.1)':
+  '@azrodorza/inkrr@0.5.0(react@19.3.1)':
     dependencies:
       '@fontsource-variable/bricolage-grotesque': 5.3.1
       '@fontsource-variable/figtree': 5.3.1

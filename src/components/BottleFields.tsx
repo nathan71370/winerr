@@ -1,6 +1,7 @@
 "use client";
 
-import { useT } from "@/i18n/client";
+import { DateField } from "@azrodorza/inkrr/react";
+import { useLang, useT } from "@/i18n/client";
 
 export type BottleForm = {
   producer: string; cuvee: string; vintage: string; region: string; country: string; color: string; grapes: string;
@@ -51,6 +52,7 @@ export function WineFields({ form, set, producerSlot }: { form: BottleForm; set:
 
 export function PurchaseFields({ form, set, withDate }: { form: BottleForm; set: (k: keyof BottleForm, v: string) => void; withDate?: boolean }) {
   const t = useT();
+  const lang = useLang();
   const sizes = SIZES.includes(Number(form.volumeMl)) ? SIZES : [...SIZES, Number(form.volumeMl)].sort((a, b) => a - b);
   return (
     <>
@@ -69,7 +71,7 @@ export function PurchaseFields({ form, set, withDate }: { form: BottleForm; set:
       </div>
       {withDate ? (
         <label><span>{t.form.date}</span>
-          <input type="date" name="purchaseDate" className="field" value={form.purchaseDate} onChange={(e) => set("purchaseDate", e.target.value)} />
+          <DateField name="purchaseDate" value={form.purchaseDate} onChange={(iso) => set("purchaseDate", iso)} lang={lang} />
         </label>
       ) : <p className="small muted">{t.form.dateAuto}</p>}
     </>
