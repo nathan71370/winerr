@@ -18,6 +18,8 @@ import { wineImageDate } from "@/images/store";
 import { ReviewForm } from "./ReviewForm";
 import { PhotoTools } from "./PhotoTools";
 import { PhotoZoom } from "./PhotoZoom";
+import { ExpertRating } from "./ExpertRating";
+import { getExpertRating } from "@/expert/store";
 
 export default async function WinePage({ params }: { params: Promise<{ id: string }> }) {
   const userId = await requireUserId();
@@ -39,6 +41,7 @@ export default async function WinePage({ params }: { params: Promise<{ id: strin
   const date = (d: string | Date) => new Date(d).toLocaleDateString(t.locale, { day: "numeric", month: "long", year: "numeric" });
   const name = `${wine.producer}${wine.cuvee ? ` ${wine.cuvee}` : ""}${wine.vintage ? ` ${wine.vintage}` : ""}`;
 
+  const expert = await getExpertRating(wine.id);
   const tile = <WineTile wineId={wine.id} color={wine.color} vintage={wine.vintage} imageAt={imageAt} large />;
 
   return (
@@ -99,6 +102,15 @@ export default async function WinePage({ params }: { params: Promise<{ id: strin
               </>
             ) : <p className="muted">{snapshot ? t.wine.unknown : t.wine.pending}</p>}
           </section>
+        )}
+
+        {(expert || bottles.length > 0) && (
+          <ExpertRating
+            wineId={wine.id}
+            rating={expert && { score: expert.score, scale: expert.scale, critic: expert.critic, sourceUrl: expert.sourceUrl, origin: expert.origin, on: date(expert.fetchedAt) }}
+            canEdit={bottles.length > 0}
+            canSearch={canQuote}
+          />
         )}
       </div>
 

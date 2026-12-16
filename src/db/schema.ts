@@ -99,6 +99,19 @@ export const wineImages = pgTable("wine_images", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// The score a critic or a guide published for a wine (shared catalogue data,
+// like the photo). `origin` says how it got here: found on the "web" with its
+// source page, or typed in by "manual" entry.
+export const expertRatings = pgTable("expert_ratings", {
+  wineId: uuid("wine_id").primaryKey().references(() => wines.id, { onDelete: "cascade" }),
+  score: numeric("score", { precision: 4, scale: 1 }).notNull(),
+  scale: integer("scale").notNull(),
+  critic: text("critic").notNull(),
+  sourceUrl: text("source_url"),
+  origin: text("origin").notNull(),
+  fetchedAt: timestamp("fetched_at").notNull().defaultNow(),
+});
+
 export const storageUnits = pgTable("storage_units", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),

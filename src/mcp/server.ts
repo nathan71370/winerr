@@ -7,6 +7,7 @@ import { listCellar, getWineWithBottles } from "@/cellar/queries";
 import { addBottle, updateBottle, drinkBottle, removeBottle, rateWine } from "@/cellar/service";
 import { drinkStatus } from "@/cellar/drink-status";
 import { latestSnapshots } from "@/price/queries";
+import { getExpertRating } from "@/expert/store";
 import { normalize } from "@/lib/normalize";
 import { cellarStats } from "@/mcp/stats";
 import { backfillCellar } from "@/cellar/backfill";
@@ -99,7 +100,7 @@ export function createMcpServer(userId: string, onWrite: () => void = () => {}):
 
   server.registerTool("get_wine", {
     title: "Read one wine",
-    description: "Everything about one wine: its catalogue sheet, the user's bottle lines of it, and their review (score, tasting note, date).",
+    description: "Everything about one wine: its catalogue sheet, the user's bottle lines of it, and their review (score, tasting note, date), and the rating a critic or a guide published for it when one is known (expertRating: score, scale, critic, source).",
     inputSchema: { wineId },
     annotations: { readOnlyHint: true },
   }, async (a) => {
@@ -107,7 +108,7 @@ export function createMcpServer(userId: string, onWrite: () => void = () => {}):
     if (!found) return text("No wine with this id.", true);
     const { refLabelImage: _image, ...wine } = found.wine;
     void _image;
-    return text({ wine, bottles: found.bottles, review: found.review });
+    return text({ wine, bottles: found.bottles, review: found.review, expertRating: await getExpertRating(a.wineId) });
   });
 
   server.registerTool("add_bottle", {

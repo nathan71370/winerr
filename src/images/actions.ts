@@ -1,28 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
-import { db } from "@/db";
-import { cellarItems } from "@/db/schema";
-import { requireUserId } from "@/auth/require-user";
+import { ownerOf } from "@/cellar/owner";
 import { canSearchWeb } from "@/ai";
 import { getUserAIConfig } from "@/settings/queries";
 import { deleteWineImage, setWineImage } from "./store";
 import { refreshWineImage } from "./fetch";
 
 type Result = { ok: true } | { error: string };
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-// A wine's photo belongs to the shared catalogue: only someone who has (or
-// had) a bottle of it in their cellar may change it.
-async function ownerOf(wineId: string): Promise<string | null> {
-  const userId = await requireUserId();
-  if (!UUID.test(wineId)) return null;
-  const mine = await db.select({ id: cellarItems.id }).from(cellarItems)
-    .where(and(eq(cellarItems.userId, userId), eq(cellarItems.wineId, wineId))).limit(1);
-  return mine.length > 0 ? userId : null;
-}
-
 function done(wineId: string): Result {
   revalidatePath(`/wine/${wineId}`);
   revalidatePath("/cellar");

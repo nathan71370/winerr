@@ -49,6 +49,10 @@ const fr = {
     edit: "Modifier", remove: "Supprimer", confirmRemove: (w: string) => `Supprimer ${w} de ta cave ?`,
     photoAdd: "Ajouter une photo", photoReplace: "Changer", photoRemove: "Retirer", photoSearch: "Chercher sur le web",
     photoConfirmRemove: "Retirer cette photo ?", photoBusy: "Un instant…", photoZoom: "Agrandir la photo", photoClose: "Fermer",
+    expert: "Note d’expert", expertSearch: "Chercher sur le web", expertSearchAgain: "Chercher à nouveau", expertEnter: "Saisir une note",
+    expertConfirmRemove: "Retirer cette note ?", expertBusy: "Recherche…", expertScore: "Note", expertScale: "Barème", expertCritic: "Critique ou guide",
+    expertUrl: "Lien de la source (facultatif)", expertSource: (h: string) => `source : ${h}`,
+    expertFoundOn: (d: string) => `relevée sur le web le ${d}`, expertTypedOn: (d: string) => `saisie le ${d}`, cancel: "Annuler",
     unknown: "—",
   },
   form: {
@@ -98,6 +102,7 @@ const fr = {
     invalidUnit: "Champs du casier invalides.", cellTaken: "Cette case est déjà occupée.", unitNotFound: "Casier introuvable.",
     unauth: "Session expirée, recharge la page.", needProducer: "Renseigne au moins le domaine.", needKeys: "Ajoute tes clés d’IA dans les réglages.",
     notYours: "Ce vin n’est pas dans ta cave.", noPhotoFound: "Aucune photo de ce vin trouvée sur le web.",
+    noExpertFound: "Aucune note de critique trouvée sur le web pour ce vin. Tu peux la saisir à la main.", invalidExpert: "Note invalide : entre 50 et 100, ou entre 5 et 20, avec le nom du critique et un lien en http(s).",
     nothingFound: "Rien trouvé sur le web pour ce vin.", badImage: "Image invalide.", quota: "Quota d’IA atteint. Réessaie dans un moment, ou saisis à la main.", identifyFailed: "Identification échouée. Saisis à la main.",
   } as Record<string, string>,
 };
@@ -139,6 +144,10 @@ const en: Dict = {
     edit: "Edit", remove: "Delete", confirmRemove: (w) => `Delete ${w} from your cellar?`,
     photoAdd: "Add a photo", photoReplace: "Change", photoRemove: "Remove", photoSearch: "Search the web",
     photoConfirmRemove: "Remove this photo?", photoBusy: "One moment…", photoZoom: "Enlarge the photo", photoClose: "Close",
+    expert: "Expert rating", expertSearch: "Search the web", expertSearchAgain: "Search again", expertEnter: "Enter a rating",
+    expertConfirmRemove: "Remove this rating?", expertBusy: "Searching…", expertScore: "Score", expertScale: "Scale", expertCritic: "Critic or guide",
+    expertUrl: "Link to the source (optional)", expertSource: (h) => `source: ${h}`,
+    expertFoundOn: (d) => `found on the web on ${d}`, expertTypedOn: (d) => `entered on ${d}`, cancel: "Cancel",
     unknown: "—",
   },
   form: {
@@ -188,6 +197,7 @@ const en: Dict = {
     invalidUnit: "Invalid rack fields.", cellTaken: "This cell is already taken.", unitNotFound: "Rack not found.",
     unauth: "Session expired, reload the page.", needProducer: "Fill in at least the producer.", needKeys: "Add your AI keys in the settings.",
     notYours: "This wine is not in your cellar.", noPhotoFound: "No photo of this wine found on the web.",
+    noExpertFound: "No critic rating found on the web for this wine. You can enter it by hand.", invalidExpert: "Invalid rating: between 50 and 100, or between 5 and 20, with the critic’s name and an http(s) link.",
     nothingFound: "Nothing found on the web for this wine.", badImage: "Invalid image.", quota: "AI quota reached. Try again in a moment, or type it in.", identifyFailed: "Could not read the label. Type it in.",
   },
 };

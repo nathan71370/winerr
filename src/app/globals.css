@@ -100,6 +100,9 @@ a.chip[aria-current='true'] { background: var(--ink); border-color: var(--ink); 
 .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .fact { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; background: var(--surface); font-size: 13.5px; font-weight: 500; }
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.expert-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 12px; }
+.expert-form { margin-top: 14px; gap: 12px; }
+.expert-score { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .big { font: 800 28px/1.05 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .lines { display: grid; gap: 8px; }
 .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 12px 14px; border-radius: 14px; background: var(--surface); }
