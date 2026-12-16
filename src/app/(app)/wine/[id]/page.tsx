@@ -17,6 +17,7 @@ import { ConfirmButton } from "@/components/ConfirmButton";
 import { wineImageDate } from "@/images/store";
 import { ReviewForm } from "./ReviewForm";
 import { PhotoTools } from "./PhotoTools";
+import { PhotoZoom } from "./PhotoZoom";
 
 export default async function WinePage({ params }: { params: Promise<{ id: string }> }) {
   const userId = await requireUserId();
@@ -38,6 +39,8 @@ export default async function WinePage({ params }: { params: Promise<{ id: strin
   const date = (d: string | Date) => new Date(d).toLocaleDateString(t.locale, { day: "numeric", month: "long", year: "numeric" });
   const name = `${wine.producer}${wine.cuvee ? ` ${wine.cuvee}` : ""}${wine.vintage ? ` ${wine.vintage}` : ""}`;
 
+  const tile = <WineTile wineId={wine.id} color={wine.color} vintage={wine.vintage} imageAt={imageAt} large />;
+
   return (
     <div className="page">
       <header className="top">
@@ -47,7 +50,9 @@ export default async function WinePage({ params }: { params: Promise<{ id: strin
 
       <div className="wine-head">
         <div className="wine-photo">
-          <WineTile wineId={wine.id} color={wine.color} vintage={wine.vintage} imageAt={imageAt} large />
+          {imageAt ? (
+            <PhotoZoom src={`/api/wine-image/${wine.id}?v=${imageAt.getTime()}`} name={name}>{tile}</PhotoZoom>
+          ) : tile}
           {bottles.length > 0 && <PhotoTools wineId={wine.id} hasImage={imageAt != null} canSearch={canQuote} />}
         </div>
         <div>

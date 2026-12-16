@@ -72,6 +72,14 @@ a.chip[aria-current='true'] { background: var(--ink); border-color: var(--ink); 
 .photo-tools { display: grid; gap: 4px; justify-items: center; text-align: center; font-size: 13px; }
 .photo-tools .link { font-size: 13px; }
 .tile-lg { width: 96px; height: 126px; border-radius: 14px; font-size: 32px; }
+/* The photo of a wine's page is a button: it opens at full size in a <dialog>. */
+.photo-zoom { display: block; padding: 0; border: 0; background: none; border-radius: 14px; cursor: zoom-in; }
+.photo-zoom:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.lightbox { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 20px; border: 0; background: transparent; cursor: zoom-out; overflow: hidden; }
+.lightbox[open] { display: grid; place-items: center; }
+.lightbox::backdrop { background: rgb(0 0 0 / 0.86); }
+.lightbox img { max-width: 100%; max-height: calc(100dvh - 40px); min-width: 0; min-height: 0; object-fit: contain; border-radius: 14px; background: #fff; }
+.lightbox-close { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: #000; font: 600 26px/1 var(--display); cursor: pointer; }
 .row-name { display: block; font: 700 17px/1.2 var(--display); letter-spacing: -0.01em; }
 .row-name::after { content: ''; position: absolute; inset: 0; border-radius: 14px; }
 .row-name span { font-weight: 500; color: var(--muted); }

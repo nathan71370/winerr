@@ -48,7 +48,7 @@ const fr = {
     myBottles: "Mes bouteilles", none: "Tu n’as pas de bouteille de ce vin.", boughtOn: (d: string) => `achetée le ${d}`, drunk: "bue",
     edit: "Modifier", remove: "Supprimer", confirmRemove: (w: string) => `Supprimer ${w} de ta cave ?`,
     photoAdd: "Ajouter une photo", photoReplace: "Changer", photoRemove: "Retirer", photoSearch: "Chercher sur le web",
-    photoConfirmRemove: "Retirer cette photo ?", photoBusy: "Un instant…",
+    photoConfirmRemove: "Retirer cette photo ?", photoBusy: "Un instant…", photoZoom: "Agrandir la photo", photoClose: "Fermer",
     unknown: "—",
   },
   form: {
@@ -138,7 +138,7 @@ const en: Dict = {
     myBottles: "My bottles", none: "You have no bottle of this wine.", boughtOn: (d) => `bought on ${d}`, drunk: "drunk",
     edit: "Edit", remove: "Delete", confirmRemove: (w) => `Delete ${w} from your cellar?`,
     photoAdd: "Add a photo", photoReplace: "Change", photoRemove: "Remove", photoSearch: "Search the web",
-    photoConfirmRemove: "Remove this photo?", photoBusy: "One moment…",
+    photoConfirmRemove: "Remove this photo?", photoBusy: "One moment…", photoZoom: "Enlarge the photo", photoClose: "Close",
     unknown: "—",
   },
   form: {
