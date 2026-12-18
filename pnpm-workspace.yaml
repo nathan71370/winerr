@@ -5,7 +5,7 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
 minimumReleaseAgeExclude:
-  - "@azrodorza/inkrr@0.4.2 || 0.5.0"
+  - "@azrodorza/inkrr@0.4.2 || 0.5.0 || 0.6.0"
 overrides:
   # @modelcontextprotocol/sdk pulls cross-spawn for its stdio client (unused
   # here: Winerr only serves HTTP); pinned past its Windows injection advisories.

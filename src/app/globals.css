@@ -29,8 +29,8 @@ h1, h2, h3 { overflow-wrap: anywhere; }
 .pill { display: inline-flex; align-items: center; }
 .btn-quiet:hover { border-color: var(--ink); }
 .btn-block { width: 100%; }
-.field:hover, .search:hover, .select select:hover, .textarea:hover { border-color: var(--muted); }
-.field:focus, .search:focus, .select select:focus, .textarea:focus { border-color: var(--ink); outline: none; }
+.field:hover, .search:hover, .textarea:hover { border-color: var(--muted); }
+.field:focus, .search:focus, .textarea:focus { border-color: var(--ink); outline: none; }
 .ok { color: var(--ink); font-weight: 600; font-size: 14px; }
 
 /* ---- cellar: figures ---- */
@@ -123,7 +123,9 @@ a.chip[aria-current='true'] { background: var(--ink); border-color: var(--ink); 
 .radio { display: flex !important; grid-template-columns: none; align-items: flex-start; gap: 10px !important; font-size: 14.5px; }
 .radio input, .check input { width: 16px; height: 16px; margin-top: 3px; accent-color: var(--action); flex: none; }
 .inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.inline .field, .inline .select select { width: auto; }
+.inline .field { width: auto; }
+/* A drop-down list in a form column shrinks with it (its value is cut with an ellipsis) instead of spilling over the next field. */
+.form label > .select-field { min-width: 0; }
 .inline .qty { width: 76px; }
 .seg label { padding: 8px 10px; border-radius: 8px; font-weight: 600; color: var(--muted); text-align: center; cursor: pointer; }
 .seg label:has(input:checked) { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.15); }
@@ -169,7 +171,7 @@ a.chip[aria-current='true'] { background: var(--ink); border-color: var(--ink); 
 
 @media (max-width: 760px) {
   /* iOS zooms into any field under 16px on focus — never let it. */
-  input, select, textarea { font-size: 16px !important; }
+  input, textarea { font-size: 16px !important; }
   .nav li a svg { width: 22px; height: 22px; }
   /* filters stay on two lines: the chips and selects scroll sideways */
   .filters { gap: 10px; margin-bottom: 8px; }

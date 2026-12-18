@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Select } from "@azrodorza/inkrr/react";
 import { projectUnit, boardSize, extent, compartmentPolygon, pointsAttr, CUBE, DEPTH_X, DEPTH_Y } from "@/cave/iso";
 import { compartmentKeys, type Unit } from "@/cave/compartments";
 import { compartmentId, groupContents, type ContentRow } from "@/cave/group";
@@ -130,6 +131,9 @@ function CompartmentPanel({
 }) {
   const t = useT();
   const placeable = tray.filter((x) => x.unplaced > 0);
+  // The wine to put here: the first of the list until one is picked, and again once the picked one is all placed.
+  const [picked, setPicked] = useState("");
+  const wine = placeable.some((x) => x.itemId === picked) ? picked : placeable[0]?.itemId ?? "";
   return (
     <>
       {/* phones only (CSS): dims the board behind the bottom sheet, tap to close */}
@@ -158,11 +162,9 @@ function CompartmentPanel({
           <form action={placeBottlesAction} className="inline">
             <input type="hidden" name="unitId" value={unitId} />
             <input type="hidden" name="compartment" value={compartment} />
-            <label className="select" style={{ flex: "1 1 200px", minWidth: 0 }}>
+            <label style={{ flex: "1 1 200px", minWidth: 0 }}>
               <span className="sr">{t.nav.list}</span>
-              <select name="cellarItemId" required style={{ width: "100%" }}>
-                {placeable.map((x) => <option key={x.itemId} value={x.itemId}>{x.producer}{x.cuvee ? ` ${x.cuvee}` : ""}{x.vintage ? ` ${x.vintage}` : ""} (×{x.unplaced})</option>)}
-              </select>
+              <Select name="cellarItemId" value={wine} onChange={setPicked} options={placeable.map((x) => ({ value: x.itemId, label: `${x.producer}${x.cuvee ? ` ${x.cuvee}` : ""}${x.vintage ? ` ${x.vintage}` : ""} (×${x.unplaced})` }))} />
             </label>
             <input name="quantity" type="number" min={1} defaultValue={1} className="field qty" aria-label={t.form.quantity} />
             <button className="btn btn-sm">{t.racks.putHere}</button>

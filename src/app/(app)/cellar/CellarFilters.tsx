@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef } from "react";
+import { Select } from "@azrodorza/inkrr/react";
 import { useT } from "@/i18n/client";
 
 export type FilterValues = { q: string; status: string; color: string; region: string; window: string; sort: string };
@@ -48,26 +49,18 @@ export function CellarFilters({ values, colors, regions }: { values: FilterValue
           </Link>
         ))}
         {regions.length > 1 && (
-          <label className="select">
+          <label>
             <span className="sr">{t.list.regionLabel}</span>
-            <select value={values.region} onChange={(e) => go({ region: e.target.value })}>
-              <option value="">{t.list.allRegions}</option>
-              {regions.map((r) => <option key={r} value={r}>{r}</option>)}
-            </select>
+            <Select value={values.region} onChange={(region) => go({ region })} options={[{ value: "", label: t.list.allRegions }, ...regions.map((r) => ({ value: r, label: r }))]} />
           </label>
         )}
-        <label className="select">
+        <label>
           <span className="sr">{t.list.windowLabel}</span>
-          <select value={values.window} onChange={(e) => go({ window: e.target.value })}>
-            <option value="">{t.list.allWindows}</option>
-            {["ready", "soon", "young", "past"].map((k) => <option key={k} value={k}>{t.drink.filter[k]}</option>)}
-          </select>
+          <Select value={values.window} onChange={(window) => go({ window })} options={[{ value: "", label: t.list.allWindows }, ...["ready", "soon", "young", "past"].map((k) => ({ value: k, label: t.drink.filter[k] }))]} />
         </label>
-        <label className="select">
+        <label>
           <span className="sr">{t.list.sortLabel}</span>
-          <select value={values.sort} onChange={(e) => go({ sort: e.target.value })}>
-            {Object.keys(t.list.sort).map((k) => <option key={k} value={k}>{t.list.sortBy(t.list.sort[k])}</option>)}
-          </select>
+          <Select value={values.sort} onChange={(sort) => go({ sort })} options={Object.keys(t.list.sort).map((k) => ({ value: k, label: t.list.sortBy(t.list.sort[k]) }))} />
         </label>
       </div>
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { DateField } from "@azrodorza/inkrr/react";
+import { DateField, Select } from "@azrodorza/inkrr/react";
 import { useLang, useT } from "@/i18n/client";
 
 export type BottleForm = {
@@ -60,10 +60,8 @@ export function PurchaseFields({ form, set, withDate }: { form: BottleForm; set:
         <label><span>{t.form.quantity}</span>
           <input name="quantity" className="field" value={form.quantity} inputMode="numeric" onChange={(e) => set("quantity", e.target.value)} />
         </label>
-        <label className="select"><span>{t.form.size}</span>
-          <select name="volumeMl" value={form.volumeMl} onChange={(e) => set("volumeMl", e.target.value)}>
-            {sizes.map((ml) => <option key={ml} value={ml}>{t.sizes[ml] ?? t.size(ml)}</option>)}
-          </select>
+        <label><span>{t.form.size}</span>
+          <Select name="volumeMl" value={form.volumeMl} onChange={(v) => set("volumeMl", v)} options={sizes.map((ml) => ({ value: String(ml), label: t.sizes[ml] ?? t.size(ml) }))} />
         </label>
         <label><span>{t.form.price}</span>
           <input name="purchasePrice" className="field" value={form.purchasePrice} inputMode="decimal" onChange={(e) => set("purchasePrice", e.target.value)} />

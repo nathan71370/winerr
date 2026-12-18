@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Select } from "@azrodorza/inkrr/react";
 import { removeExpertRatingAction, saveExpertRatingAction, searchExpertRatingAction } from "@/expert/actions";
 import { SCALES, formatScore } from "@/expert/rating";
 import { useT } from "@/i18n/client";
@@ -90,11 +91,9 @@ export function ExpertRating({ wineId, rating, canEdit, canSearch }: { wineId: s
               <span>{w.expertScore}</span>
               <input name="score" className="field" inputMode="decimal" required defaultValue={rating ? String(rating.score).replace(".", t.locale.startsWith("fr") ? "," : ".") : ""} />
             </label>
-            <label className="select">
+            <label>
               <span>{w.expertScale}</span>
-              <select name="scale" defaultValue={String(rating?.scale ?? 100)}>
-                {SCALES.map((s) => <option key={s} value={s}>/{s}</option>)}
-              </select>
+              <Select name="scale" defaultValue={String(rating?.scale ?? 100)} options={SCALES.map((s) => ({ value: String(s), label: `/${s}` }))} />
             </label>
           </div>
           <label>
