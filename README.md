@@ -108,6 +108,7 @@ People sign in through your OpenID Connect provider, with [oidc-app-auth](https:
 
 - Register a client at the provider with the redirect URI `<APP_URL>/auth/callback` and the post-logout redirect URI `<APP_URL>/`. Who may sign in is decided there, or with `OIDC_ALLOWED_GROUPS`.
 - Each person gets a local account, found by the provider's subject, or the first time by email (case-insensitive). The scope `email` is therefore required, and the provider's addresses must be trustworthy.
+- **Settings** links to `/auth/account`, which sends the person to the provider's own account page and back. It works with a provider that announces that page as `account_endpoint` in its discovery document; with any other provider the route answers 404.
 - If the provider does not answer when a session must be renewed, pages show `/auth-error` rather than looping through sign-in.
 
 ## AI

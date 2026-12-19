@@ -208,8 +208,8 @@ importers:
         specifier: 16.5.1
         version: 16.5.1(@babel/core@7.29.17(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oidc-app-auth:
-        specifier: https://github.com/nathan71370/oidc-app-auth/archive/refs/tags/v0.2.1.tar.gz
-        version: https://github.com/nathan71370/oidc-app-auth/archive/refs/tags/v0.2.1.tar.gz(hono@4.13.24)(next@16.5.1(@babel/core@7.29.17(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        specifier: https://github.com/nathan71370/oidc-app-auth/archive/refs/tags/v0.4.0.tar.gz
+        version: https://github.com/nathan71370/oidc-app-auth/archive/refs/tags/v0.4.0.tar.gz(hono@4.13.24)(next@16.5.1(@babel/core@7.29.17(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       postgres:
         specifier: ^4.3.0
         version: 4.3.0
@@ -2621,9 +2621,9 @@ packages:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
 
-  oidc-app-auth@https://github.com/nathan71370/oidc-app-auth/archive/refs/tags/v0.2.1.tar.gz:
-    resolution: {integrity: sha512-KPHu1ZFh1kx5YULs+cTnmD0SU0dmj0yc4nzpLl9ud+MxE4/+sa6ZgGSPJTdCc1eNYdsOUTVB1OnBXnx/+U3l8g==, tarball: https://github.com/nathan71370/oidc-app-auth/archive/refs/tags/v0.2.1.tar.gz}
-    version: 0.2.1
+  oidc-app-auth@https://github.com/nathan71370/oidc-app-auth/archive/refs/tags/v0.4.0.tar.gz:
+    resolution: {integrity: sha512-tALrjzzKxw0zyRjIyy1ew6UnugLhY4BxHAG0ciS8x6mIu9xabE8xl3N/O+epMPh6+9sHrJVsbAFS+Vw1Iz73hw==, tarball: https://github.com/nathan71370/oidc-app-auth/archive/refs/tags/v0.4.0.tar.gz}
+    version: 0.4.0
     engines: {node: '>=22'}
     peerDependencies:
       hono: '>=4'
@@ -5391,7 +5391,7 @@ snapshots:
 
   obug@3.0.0: {}
 
-  oidc-app-auth@https://github.com/nathan71370/oidc-app-auth/archive/refs/tags/v0.2.1.tar.gz(hono@4.13.24)(next@16.5.1(@babel/core@7.29.17(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)):
+  oidc-app-auth@https://github.com/nathan71370/oidc-app-auth/archive/refs/tags/v0.4.0.tar.gz(hono@4.13.24)(next@16.5.1(@babel/core@7.29.17(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)):
     dependencies:
       jose: 6.3.1
       openid-client: 6.9.1

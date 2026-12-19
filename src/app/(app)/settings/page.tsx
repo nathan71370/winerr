@@ -1,4 +1,5 @@
 import { auth } from "@/auth/session";
+import { accountHref } from "@/auth/oidc";
 import { redirect } from "next/navigation";
 import { getSettingsState } from "@/settings/queries";
 import { tokenState } from "@/mcp/tokens";
@@ -16,6 +17,7 @@ export default async function SettingsPage() {
   // Formatted here, not in the client component: its time zone could differ by a day and break hydration.
   const date = (d: Date) => d.toLocaleDateString(t.locale, { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
   // The public address, as given to the sign-in (required at boot): the request's Host header could be a proxy's.
+  const account = accountHref("/settings");
   const origin = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 
   return (
@@ -38,7 +40,10 @@ export default async function SettingsPage() {
           third-party site can't sign people out. */}
       <form method="post" action="/auth/logout" className="row-between" style={{ marginTop: 12 }}>
         <span className="muted small">{session.user.name} · {session.user.email}</span>
-        <button className="btn btn-quiet">{t.settings.signOut}</button>
+        <span className="row-between">
+          {account && <a className="btn btn-quiet" href={account}>{t.settings.account}</a>}
+          <button className="btn btn-quiet">{t.settings.signOut}</button>
+        </span>
       </form>
     </div>
   );

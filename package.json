@@ -24,7 +24,7 @@
     "drizzle-orm": "^0.45.4",
     "@azrodorza/inkrr": "^0.6.0",
     "next": "16.5.1",
-    "oidc-app-auth": "https://github.com/nathan71370/oidc-app-auth/archive/refs/tags/v0.2.1.tar.gz",
+    "oidc-app-auth": "https://github.com/nathan71370/oidc-app-auth/archive/refs/tags/v0.4.0.tar.gz",
     "postgres": "^4.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

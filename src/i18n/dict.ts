@@ -91,7 +91,7 @@ const fr = {
     mcpUrl: "Adresse", mcpNone: "Aucun jeton pour l’instant.", mcpCreated: (d: string) => `Jeton créé le ${d}.`, mcpUsed: (d: string) => `Dernière utilisation le ${d}.`, mcpNeverUsed: "Jamais utilisé.",
     mcpCreate: "Créer un jeton", mcpRenew: "Remplacer le jeton", mcpRevoke: "Supprimer le jeton", mcpConfirmRenew: "L’ancien jeton cessera de marcher. Continuer ?", mcpConfirmRevoke: "Supprimer le jeton ? L’assistant n’aura plus accès.",
     mcpOnce: "Copie-le maintenant : il ne sera plus affiché.", copy: "Copier", copied: "Copié",
-    signOut: "Se déconnecter",
+    signOut: "Se déconnecter", account: "Mon compte",
   },
   auth: {
     downTitle: "Connexion indisponible", downBody: "Impossible de vérifier qui tu es pour l’instant : le service de connexion ne répond pas. Réessaie dans un moment.", retry: "Réessayer",
@@ -186,7 +186,7 @@ const en: Dict = {
     mcpUrl: "Address", mcpNone: "No token yet.", mcpCreated: (d) => `Token created on ${d}.`, mcpUsed: (d) => `Last used on ${d}.`, mcpNeverUsed: "Never used.",
     mcpCreate: "Create a token", mcpRenew: "Replace the token", mcpRevoke: "Delete the token", mcpConfirmRenew: "The old token will stop working. Continue?", mcpConfirmRevoke: "Delete the token? The assistant will lose access.",
     mcpOnce: "Copy it now: it will not be shown again.", copy: "Copy", copied: "Copied",
-    signOut: "Sign out",
+    signOut: "Sign out", account: "My account",
   },
   auth: {
     downTitle: "Sign-in unavailable", downBody: "We cannot check who you are right now: the sign-in service is not answering. Try again in a moment.", retry: "Try again",

@@ -1,4 +1,5 @@
 import { createOidcAuth, readConfig, type OidcAuth } from "oidc-app-auth";
+import { noAuth } from "@/auth/mode";
 
 let instance: OidcAuth | undefined;
 
@@ -9,6 +10,15 @@ let instance: OidcAuth | undefined;
  */
 export function oidc(): OidcAuth {
   return (instance ??= createOidcAuth({ config: readConfig(), appName: "Winerr" }));
+}
+
+/**
+ * Link to the provider's own account page (profile, sign-in methods), served
+ * by the proxy at `/auth/account`; that page links back to `next`. None
+ * without sign-in: there is no provider to send people to.
+ */
+export function accountHref(next: string): string | null {
+  return noAuth() ? null : oidc().accountPath(next);
 }
 
 /** Paths served without a session: nothing sensitive, or their own check. */

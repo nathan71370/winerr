@@ -6,7 +6,8 @@ import { isPublicPath, oidc } from "@/auth/oidc";
 let run: ((request: Request) => Promise<Response>) | undefined;
 
 /**
- * Serves the sign-in routes (`/auth/login`, `/auth/callback`, `/auth/logout`),
+ * Serves the sign-in routes (`/auth/login`, `/auth/callback`, `/auth/logout`,
+ * `/auth/account`),
  * renews the session (a server component cannot write cookies) and sends
  * signed-out visitors to sign-in, coming back to the page asked for. API
  * routes get a 401 in JSON instead of a redirect.
