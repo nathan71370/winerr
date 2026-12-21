@@ -115,5 +115,13 @@ export function createGeminiProvider(opts: {
       const parsed = drinkWindowSchema.safeParse(raw);
       return parsed.success ? parsed.data : null;
     },
+
+    askJson(instructions: string, data: string) {
+      return call({
+        systemInstruction: { parts: [{ text: instructions }] },
+        contents: [{ role: "user", parts: [{ text: data }] }],
+        generationConfig: { responseMimeType: "application/json" },
+      });
+    },
   };
 }

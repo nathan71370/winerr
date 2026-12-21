@@ -96,5 +96,16 @@ export function createMistralProvider(opts: {
       const parsed = drinkWindowSchema.safeParse(raw);
       return parsed.success ? parsed.data : null;
     },
+
+    askJson(instructions: string, data: string) {
+      return call({
+        model,
+        messages: [
+          { role: "system", content: instructions + " Réponds en JSON." },
+          { role: "user", content: data },
+        ],
+        response_format: { type: "json_object" },
+      });
+    },
   };
 }

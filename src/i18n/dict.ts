@@ -16,7 +16,7 @@ export function pickLang(cookie: string | undefined, acceptLanguage: string | nu
 
 const fr = {
   locale: "fr-FR",
-  nav: { list: "Bouteilles", racks: "Casiers", add: "Ajouter", settings: "Réglages", main: "Navigation principale" },
+  nav: { list: "Bouteilles", racks: "Casiers", pairing: "Accords", add: "Ajouter", settings: "Réglages", main: "Navigation principale" },
   colors: { rouge: "Rouge", blanc: "Blanc", rose: "Rosé", effervescent: "Effervescent" } as Record<string, string>,
   size: (ml: number) => (ml === 750 ? "75 cl" : ml === 1500 ? "Magnum" : ml === 375 ? "Demie" : ml === 3000 ? "Jéroboam" : ml >= 1000 ? `${(ml / 1000).toLocaleString("fr-FR")} L` : `${ml / 10} cl`),
   sizes: { 375: "Demie (37,5 cl)", 750: "Bouteille (75 cl)", 1500: "Magnum (1,5 L)", 3000: "Jéroboam (3 L)" } as Record<number, string>,
@@ -93,6 +93,12 @@ const fr = {
     mcpOnce: "Copie-le maintenant : il ne sera plus affiché.", copy: "Copier", copied: "Copié",
     signOut: "Se déconnecter", account: "Mon compte",
   },
+  pairing: {
+    title: "Avec ce plat", lead: "Écris ce que tu cuisines ce soir : l’IA de ton compte choisit jusqu’à trois bouteilles de ta cave, celles à leur apogée d’abord.",
+    dish: "Le plat", placeholder: "Bœuf bourguignon", find: "Trouver les bouteilles", busy: "Je cherche dans ta cave…",
+    foundFor: (d: string) => `Avec « ${d} »`, note: "Proposé par l’IA de ton compte, parmi les bouteilles de ta cave seulement.",
+    needKeysTitle: "Il faut une clé d’IA sur ton compte", needKeysLink: "Ouvrir les réglages",
+  },
   auth: {
     downTitle: "Connexion indisponible", downBody: "Impossible de vérifier qui tu es pour l’instant : le service de connexion ne répond pas. Réessaie dans un moment.", retry: "Réessayer",
     closedTitle: "Cave fermée", closedBody: "Ton compte est bien connecté, mais Winerr ne t’est pas ouvert. Demande l’accès à l’admin.", switchAccount: "Changer de compte",
@@ -104,6 +110,8 @@ const fr = {
     notYours: "Ce vin n’est pas dans ta cave.", noPhotoFound: "Aucune photo de ce vin trouvée sur le web.",
     noExpertFound: "Aucune note de critique trouvée sur le web pour ce vin. Tu peux la saisir à la main.", invalidExpert: "Note invalide : entre 50 et 100, ou entre 5 et 20, avec le nom du critique et un lien en http(s).",
     nothingFound: "Rien trouvé sur le web pour ce vin.", badImage: "Image invalide.", quota: "Quota d’IA atteint. Réessaie dans un moment, ou saisis à la main.", identifyFailed: "Identification échouée. Saisis à la main.",
+    invalidDish: "Écris le nom d’un plat (120 caractères au plus).", emptyCellar: "Ta cave est vide : ajoute d’abord des bouteilles.",
+    noPairing: "Aucune bouteille de ta cave ne va vraiment avec ce plat.", pairingFailed: "L’IA n’a pas répondu. Réessaie dans un moment.", pairingQuota: "Quota d’IA atteint. Réessaie dans un moment.",
   } as Record<string, string>,
 };
 
@@ -111,7 +119,7 @@ export type Dict = typeof fr;
 
 const en: Dict = {
   locale: "en-GB",
-  nav: { list: "Bottles", racks: "Racks", add: "Add", settings: "Settings", main: "Main navigation" },
+  nav: { list: "Bottles", racks: "Racks", pairing: "Pairing", add: "Add", settings: "Settings", main: "Main navigation" },
   colors: { rouge: "Red", blanc: "White", rose: "Rosé", effervescent: "Sparkling" },
   size: (ml) => (ml === 750 ? "75 cl" : ml === 1500 ? "Magnum" : ml === 375 ? "Half" : ml === 3000 ? "Jeroboam" : ml >= 1000 ? `${(ml / 1000).toLocaleString("en-GB")} L` : `${ml / 10} cl`),
   sizes: { 375: "Half (37.5 cl)", 750: "Bottle (75 cl)", 1500: "Magnum (1.5 L)", 3000: "Jeroboam (3 L)" },
@@ -188,6 +196,12 @@ const en: Dict = {
     mcpOnce: "Copy it now: it will not be shown again.", copy: "Copy", copied: "Copied",
     signOut: "Sign out", account: "My account",
   },
+  pairing: {
+    title: "With this dish", lead: "Write what you are cooking tonight: your account’s AI picks up to three bottles from your cellar, the ones at their peak first.",
+    dish: "The dish", placeholder: "Beef bourguignon", find: "Find the bottles", busy: "Looking through your cellar…",
+    foundFor: (d) => `With “${d}”`, note: "Suggested by your account’s AI, among the bottles of your cellar only.",
+    needKeysTitle: "Your account needs an AI key", needKeysLink: "Open the settings",
+  },
   auth: {
     downTitle: "Sign-in unavailable", downBody: "We cannot check who you are right now: the sign-in service is not answering. Try again in a moment.", retry: "Try again",
     closedTitle: "Cellar closed", closedBody: "You are signed in, but Winerr is not open to you. Ask the admin for access.", switchAccount: "Switch account",
@@ -199,6 +213,8 @@ const en: Dict = {
     notYours: "This wine is not in your cellar.", noPhotoFound: "No photo of this wine found on the web.",
     noExpertFound: "No critic rating found on the web for this wine. You can enter it by hand.", invalidExpert: "Invalid rating: between 50 and 100, or between 5 and 20, with the critic’s name and an http(s) link.",
     nothingFound: "Nothing found on the web for this wine.", badImage: "Invalid image.", quota: "AI quota reached. Try again in a moment, or type it in.", identifyFailed: "Could not read the label. Type it in.",
+    invalidDish: "Write the name of a dish (120 characters at most).", emptyCellar: "Your cellar is empty: add some bottles first.",
+    noPairing: "No bottle in your cellar really goes with this dish.", pairingFailed: "The AI did not answer. Try again in a moment.", pairingQuota: "AI quota reached. Try again in a moment.",
   },
 };
 

@@ -103,6 +103,12 @@ a.chip[aria-current='true'] { background: var(--ink); border-color: var(--ink); 
 .expert-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 12px; }
 .expert-form { margin-top: 14px; gap: 12px; }
 .expert-score { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pairing-lead { margin: -6px 0 18px; }
+.pairing-form { margin-bottom: 22px; }
+.pairing-found h2 { font: 800 22px/1.15 var(--display); letter-spacing: -0.02em; margin-bottom: 12px; }
+.pairing-found .rows { margin-bottom: 12px; }
+.pairing-row { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.pairing-why { position: relative; margin-top: 8px; font-size: 14.5px; line-height: 1.4; overflow-wrap: anywhere; }
 .big { font: 800 28px/1.05 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .lines { display: grid; gap: 8px; }
 .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 12px 14px; border-radius: 14px; background: var(--surface); }

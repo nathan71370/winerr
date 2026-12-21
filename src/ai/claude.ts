@@ -39,7 +39,7 @@ export function firstJson(text: string): unknown {
 export async function askClaude(
   opts: ClaudeOptions,
   content: Anthropic.MessageParam["content"],
-  { search = false, effort = "low" as Effort } = {},
+  { search = false, effort = "low" as Effort, system = undefined as string | undefined } = {},
 ): Promise<ClaudeAnswer | null> {
   const client: ClaudeClient = opts.client ?? new Anthropic({ apiKey: opts.apiKey });
   const messages: Anthropic.MessageParam[] = [{ role: "user", content }];
@@ -51,6 +51,7 @@ export async function askClaude(
       model: opts.model ?? claudeModel(),
       max_tokens: 16000,
       output_config: { effort },
+      ...(system ? { system } : {}),
       ...(search ? { tools: [{ type: "web_search_20260209" as const, name: "web_search" as const, max_uses: 3 }] } : {}),
       messages,
     });
@@ -103,6 +104,11 @@ export function createClaudeProvider(opts: ClaudeOptions): AIProvider {
       if (!answer) return null;
       const parsed = drinkWindowSchema.safeParse(answer.json);
       return parsed.success ? parsed.data : null;
+    },
+
+    async askJson(instructions: string, data: string) {
+      const answer = await askClaude(opts, data, { system: instructions + JSON_ONLY });
+      return answer ? answer.json : null;
     },
   };
 }

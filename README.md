@@ -28,6 +28,7 @@ Keep track of the wines you own, the ones you drank and what you thought of them
 - **Scores and tasting notes**: a score out of 5 and your notes for each wine, kept after the last bottle is gone.
 - **Bottle photos**: found on the web when a bottle is added, replaceable with your own. Click a photo on a wine's page to see it at full size.
 - **Expert ratings**: the score a critic or a guide published for a wine (/100 or /20), looked up on the web on request or typed in by hand, always shown with who gave it and a link to the source.
+- **With this dish**: write what you are cooking tonight and get up to three bottles from your own cellar that go with it, the ones at their peak first.
 - **Several people, one instance**: everyone signs in and has their own cellar, racks, reviews and AI keys.
 - **MCP server**: plug an assistant such as Claude into your cellar, to look things up, add or drink a bottle by talking (see [MCP server](#mcp-server)).
 - **In English or French**, light and dark themes, designed for phones, installable as an app.
@@ -125,6 +126,8 @@ Reading a label from a photo, filling in details from the web, drink windows and
 **Bottle photos** are fetched by the server when a bottle is added (from the form, the MCP server or an import), and for the whole cellar when AI settings are saved. They come from Tavily's image search; with Claude, the candidates are looked at and only a photo of the right wine is kept. Without a Tavily key, Claude falls back on the pages its own search finds, which works less often: most wine shops refuse requests that come from a server. A wine without a photo shows a drawn bottle in its colour.
 
 **Expert ratings** are looked up when you ask for one on a wine's page (Claude's web search, or Tavily + Mistral). A rating is kept only when it comes with a page the search really returned (and, with Tavily, when that page's extract shows the score), so it can always be checked by following the link; otherwise nothing is stored and the rating can be typed in by hand. Like photos and prices, ratings are shared between accounts.
+
+**With this dish** asks the provider chosen in the settings (any of the three, no web search). The model is sent the dish and a numbered list of the wines in stock, and answers with numbers from that list: anything else in its answer is dropped, so it can only suggest bottles that are really in the cellar. Nothing is stored.
 
 **Market prices** are shared between accounts: once anyone's keys have produced a quote for a wine, everyone who holds it sees it. The background refresh quotes each user's wines with their own keys.
 

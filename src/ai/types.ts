@@ -73,6 +73,12 @@ export type WineForWindow = {
 export interface AIProvider {
   identifyLabel(imageBase64: string, mimeType: string): Promise<LabelExtraction>;
   estimateDrinkWindow(wine: WineForWindow): Promise<DrinkWindow | null>;
+  /**
+   * One question, one JSON answer, no web. `instructions` is the app's own
+   * text; `data` is what the person typed and what the app knows, sent apart
+   * from the instructions. Null when the model declines.
+   */
+  askJson(instructions: string, data: string): Promise<unknown | null>;
 }
 
 // Per-account AI configuration: which provider + which encrypted-at-rest keys
