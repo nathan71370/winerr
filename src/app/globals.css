@@ -40,6 +40,13 @@ h1, h2, h3 { overflow-wrap: anywhere; }
 .stat span { color: var(--muted); font-size: 13px; font-weight: 500; }
 .stat small { font-size: 13px; font-weight: 600; color: var(--muted); }
 
+/* ---- cellar: shortcuts to the pages that have no tab ---- */
+.shortcuts { display: flex; flex-wrap: wrap; gap: 8px; }
+.shortcut { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); font-weight: 600; font-size: 14px; }
+.shortcut:hover { border-color: var(--ink); }
+.shortcut::after { content: '→'; margin-left: 8px; color: var(--muted); }
+.rebuy-line { margin-top: -8px; }
+
 /* ---- cellar: filters ---- */
 .filters-row { flex-wrap: wrap; }
 .filters-row .search { flex: 1 1 220px; }

@@ -20,6 +20,9 @@ import { PhotoTools } from "./PhotoTools";
 import { PhotoZoom } from "./PhotoZoom";
 import { ExpertRating } from "./ExpertRating";
 import { getExpertRating } from "@/expert/store";
+import { canMarkRebuy } from "@/rebuy/rebuy";
+import { isMarkedRebuy } from "@/rebuy/store";
+import { markRebuyAction, unmarkRebuyAction } from "@/rebuy/actions";
 
 export default async function WinePage({ params }: { params: Promise<{ id: string }> }) {
   const userId = await requireUserId();
@@ -42,6 +45,10 @@ export default async function WinePage({ params }: { params: Promise<{ id: strin
   const name = `${wine.producer}${wine.cuvee ? ` ${wine.cuvee}` : ""}${wine.vintage ? ` ${wine.vintage}` : ""}`;
 
   const expert = await getExpertRating(wine.id);
+  // "To buy again" is offered once the last bottle is gone; a mark stays
+  // visible (and removable) whatever happened to the lines since.
+  const rebuyMarked = await isMarkedRebuy(userId, wine.id);
+  const rebuyOffered = !rebuyMarked && canMarkRebuy(bottles);
   const tile = <WineTile wineId={wine.id} color={wine.color} vintage={wine.vintage} imageAt={imageAt} large />;
 
   return (
@@ -162,6 +169,21 @@ export default async function WinePage({ params }: { params: Promise<{ id: strin
             );
           })}
         </ul>
+      )}
+
+      {(rebuyMarked || rebuyOffered) && (
+        <div className="line rebuy-line">
+          <div>
+            <b>{rebuyMarked ? t.rebuy.marked : t.rebuy.markHint}</b>
+            {rebuyMarked && <div className="small"><Link href="/rebuy" className="link">{t.rebuy.seeList}</Link></div>}
+          </div>
+          <form action={rebuyMarked ? unmarkRebuyAction : markRebuyAction} className="line-actions">
+            <input type="hidden" name="wineId" value={wine.id} />
+            {rebuyMarked
+              ? <button className="btn btn-quiet btn-sm" aria-label={t.rebuy.removeLabel(name)}>{t.rebuy.remove}</button>
+              : <button className="btn btn-sm">{t.rebuy.mark}</button>}
+          </form>
+        </div>
       )}
     </div>
   );

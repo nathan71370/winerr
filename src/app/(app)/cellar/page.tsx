@@ -6,6 +6,7 @@ import { filterAndSort, filterOptions, type CellarParams } from "@/cellar/filter
 import { drinkStatus, drinkLabel } from "@/cellar/drink-status";
 import { latestSnapshots } from "@/price/queries";
 import { cellarValue } from "@/price/valuation";
+import { countRebuy } from "@/rebuy/store";
 import { getT } from "@/i18n/server";
 import { TopTools } from "@/components/TopTools";
 import { WineTile } from "@/components/WineTile";
@@ -43,6 +44,7 @@ export default async function CellarPage({ searchParams }: { searchParams: Promi
   })));
   const eur = (n: number) => `${Math.round(n).toLocaleString(t.locale)} €`;
   const year = new Date().getFullYear();
+  const rebuyCount = await countRebuy(userId);
   const filtered = Object.keys(sp).some((k) => k !== "sort" && sp[k]);
 
   return (
@@ -65,6 +67,12 @@ export default async function CellarPage({ searchParams }: { searchParams: Promi
           )}
           {value.purchase > 0 && <div className="stat"><b>{eur(value.purchase)}</b><span>{t.list.statPaid}</span></div>}
         </div>
+      )}
+
+      {(all.length > 0 || rebuyCount > 0) && (
+        <nav className="shortcuts" aria-label={t.list.shortcuts}>
+          <Link href="/rebuy" className="shortcut">{t.rebuy.shortcut(rebuyCount)}</Link>
+        </nav>
       )}
 
       {all.length > 0 && (

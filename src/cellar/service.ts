@@ -3,7 +3,7 @@
 // "use server" module: these functions trust the userId they are given.
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { cellarItems, wines, priceSnapshots, reviews } from "@/db/schema";
+import { cellarItems, wines, priceSnapshots, reviews, rebuyWines } from "@/db/schema";
 import { ensureWine, type EnsureWineInput } from "@/catalog/service";
 import { refreshDrinkWindow } from "@/catalog/drink-window";
 import { refreshWinePrice, hasQuoteKeys } from "@/price/service";
@@ -50,6 +50,8 @@ export async function addBottle(
     purchasePrice: money(d.purchasePrice),
     purchaseDate: d.purchaseDate || todayLocalISO(),
   }).returning({ id: cellarItems.id });
+  // Bought again: the wine leaves the "to buy again" list.
+  if (d.quantity > 0) await db.delete(rebuyWines).where(and(eq(rebuyWines.userId, userId), eq(rebuyWines.wineId, wineId)));
 
   if (d.marketPriceEur != null) {
     try {
@@ -111,6 +113,11 @@ export async function updateBottle(userId: string, itemId: string, patch: Bottle
     ...("purchasePrice" in patch ? { purchasePrice: money(patch.purchasePrice) } : {}),
     ...(patch.purchaseDate ? { purchaseDate: patch.purchaseDate } : {}),
   }).where(and(eq(cellarItems.id, itemId), eq(cellarItems.userId, userId)));
+
+  // A line put back in the cellar by hand: its wine leaves the "to buy again" list.
+  if (patch.quantity != null && patch.quantity > 0) {
+    await db.delete(rebuyWines).where(and(eq(rebuyWines.userId, userId), eq(rebuyWines.wineId, wineId)));
+  }
 
   await reconcileItemPlacements(userId, itemId);
   return { wineId };

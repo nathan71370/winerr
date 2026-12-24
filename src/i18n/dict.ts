@@ -39,7 +39,7 @@ const fr = {
     sortLabel: "Tri", sortBy: (x: string) => `Tri : ${x}`, regionLabel: "Région", windowLabel: "Fenêtre de dégustation", colorLabel: "Couleur", statusLabel: "Statut",
     empty: "Aucune bouteille", emptyHint: "Ajoute ta première bouteille.", noMatch: "Rien ne correspond à ces filtres.", clear: "Tout afficher",
     drinkOne: "Bue −1", drinkOneLabel: (w: string) => `Marquer une bouteille de ${w} comme bue`,
-    scoreLabel: (r: number) => `Note : ${r} sur 5`,
+    scoreLabel: (r: number) => `Note : ${r} sur 5`, shortcuts: "Raccourcis",
   },
   wine: {
     back: "Ma cave", locate: "Voir dans les casiers", window: "Fenêtre de dégustation", confidence: (p: number) => `confiance ${p} %`,
@@ -99,6 +99,13 @@ const fr = {
     foundFor: (d: string) => `Avec « ${d} »`, note: "Proposé par l’IA de ton compte, parmi les bouteilles de ta cave seulement.",
     needKeysTitle: "Il faut une clé d’IA sur ton compte", needKeysLink: "Ouvrir les réglages",
   },
+  rebuy: {
+    title: "À racheter", lead: "Les vins que tu veux retrouver, avec le dernier prix payé et ta note. À ouvrir chez le caviste.",
+    empty: "Rien à racheter", emptyHint: "Quand la dernière bouteille d’un vin est partie, sa fiche propose de le mettre ici.",
+    paid: (p: string) => `Payé ${p}`, noPrice: "Prix d’achat inconnu", remove: "Retirer", removeLabel: (w: string) => `Retirer ${w} de la liste à racheter`,
+    mark: "À racheter", markHint: "La dernière bouteille est partie.", marked: "Sur ta liste à racheter", seeList: "Voir la liste",
+    shortcut: (n: number) => (n > 0 ? `À racheter · ${n}` : "À racheter"),
+  },
   auth: {
     downTitle: "Connexion indisponible", downBody: "Impossible de vérifier qui tu es pour l’instant : le service de connexion ne répond pas. Réessaie dans un moment.", retry: "Réessayer",
     closedTitle: "Cave fermée", closedBody: "Ton compte est bien connecté, mais Winerr ne t’est pas ouvert. Demande l’accès à l’admin.", switchAccount: "Changer de compte",
@@ -142,7 +149,7 @@ const en: Dict = {
     sortLabel: "Sort", sortBy: (x) => `Sort: ${x}`, regionLabel: "Region", windowLabel: "Drink window", colorLabel: "Colour", statusLabel: "Status",
     empty: "No bottles yet", emptyHint: "Add your first bottle.", noMatch: "Nothing matches these filters.", clear: "Show everything",
     drinkOne: "Drunk −1", drinkOneLabel: (w) => `Mark one bottle of ${w} as drunk`,
-    scoreLabel: (r) => `Score: ${r} out of 5`,
+    scoreLabel: (r) => `Score: ${r} out of 5`, shortcuts: "Shortcuts",
   },
   wine: {
     back: "My cellar", locate: "Find in the racks", window: "Drink window", confidence: (p) => `confidence ${p}%`,
@@ -201,6 +208,13 @@ const en: Dict = {
     dish: "The dish", placeholder: "Beef bourguignon", find: "Find the bottles", busy: "Looking through your cellar…",
     foundFor: (d) => `With “${d}”`, note: "Suggested by your account’s AI, among the bottles of your cellar only.",
     needKeysTitle: "Your account needs an AI key", needKeysLink: "Open the settings",
+  },
+  rebuy: {
+    title: "To buy again", lead: "The wines you want back, with the last price you paid and your score. Open it at the wine shop.",
+    empty: "Nothing to buy again", emptyHint: "When the last bottle of a wine is gone, its page offers to put it here.",
+    paid: (p) => `Paid ${p}`, noPrice: "Purchase price unknown", remove: "Remove", removeLabel: (w) => `Remove ${w} from the list to buy again`,
+    mark: "Buy again", markHint: "The last bottle is gone.", marked: "On your list to buy again", seeList: "See the list",
+    shortcut: (n) => (n > 0 ? `To buy again · ${n}` : "To buy again"),
   },
   auth: {
     downTitle: "Sign-in unavailable", downBody: "We cannot check who you are right now: the sign-in service is not answering. Try again in a moment.", retry: "Try again",

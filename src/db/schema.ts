@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, integer, timestamp, numeric, pgEnum, date, unique, index } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, integer, timestamp, numeric, pgEnum, date, unique, index, primaryKey } from "drizzle-orm/pg-core";
 
 export const wineColor = pgEnum("wine_color", ["rouge", "blanc", "rose", "effervescent"]);
 export const cellarStatus = pgEnum("cellar_status", ["in_cellar", "drunk"]);
@@ -79,6 +79,16 @@ export const reviews = pgTable("reviews", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (t) => ({
   uniqUserWine: unique("uniq_user_wine").on(t.userId, t.wineId),
+}));
+
+// "To buy again": a wine the member wants back once its last bottle is gone.
+// One line per member and wine; it goes away when the wine comes back in.
+export const rebuyWines = pgTable("rebuy_wines", {
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  wineId: uuid("wine_id").notNull().references(() => wines.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (t) => ({
+  pk: primaryKey({ columns: [t.userId, t.wineId] }),
 }));
 
 export const priceSnapshots = pgTable("price_snapshots", {

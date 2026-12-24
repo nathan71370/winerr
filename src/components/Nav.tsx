@@ -17,7 +17,7 @@ export function Nav() {
   const t = useT();
   const path = usePathname() ?? "";
   const links: { href: string; key: keyof typeof ICONS; on: boolean }[] = [
-    { href: "/cellar", key: "list", on: path === "/cellar" || /^\/cellar\/[^/]+\/edit/.test(path) || path.startsWith("/wine/") },
+    { href: "/cellar", key: "list", on: path === "/cellar" || /^\/cellar\/[^/]+\/edit/.test(path) || path.startsWith("/wine/") || path.startsWith("/rebuy") },
     { href: "/cave", key: "racks", on: path.startsWith("/cave") },
     { href: "/pairing", key: "pairing", on: path.startsWith("/pairing") },
     { href: "/cellar/add", key: "add", on: path === "/cellar/add" },
