@@ -71,6 +71,7 @@ export default async function CellarPage({ searchParams }: { searchParams: Promi
 
       {(all.length > 0 || rebuyCount > 0) && (
         <nav className="shortcuts" aria-label={t.list.shortcuts}>
+          {inCellar.length > 0 && <Link href="/tonight" className="shortcut">{t.tonight.shortcut}</Link>}
           <Link href="/rebuy" className="shortcut">{t.rebuy.shortcut(rebuyCount)}</Link>
         </nav>
       )}

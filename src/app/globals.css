@@ -116,6 +116,22 @@ a.chip[aria-current='true'] { background: var(--ink); border-color: var(--ink); 
 .pairing-found .rows { margin-bottom: 12px; }
 .pairing-row { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
 .pairing-why { position: relative; margin-top: 8px; font-size: 14.5px; line-height: 1.4; overflow-wrap: anywhere; }
+/* ---- what do we open ---- */
+.tonight-form { margin-bottom: 22px; }
+.tonight-seg { display: flex; flex-wrap: wrap; }
+.tonight-seg label { flex: 1 1 auto; white-space: nowrap; }
+.tonight-card { scroll-margin: 16px 0 96px; display: grid; gap: 18px; padding: 20px; border-radius: 18px; background: var(--surface); transition: opacity 0.15s; }
+.tonight-card[aria-busy='true'] { opacity: 0.55; }
+.tonight-kicker { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.tonight-card h2 { font: 800 clamp(24px, 3vw, 30px)/1.08 var(--display); letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.tonight-card h2 span { display: block; font-weight: 600; font-size: 0.64em; letter-spacing: -0.01em; color: var(--muted); margin-top: 6px; }
+.tonight-card .fact { background: var(--paper); }
+.tonight-where { display: grid; gap: 6px; padding: 14px 16px; border-radius: 14px; background: var(--paper); }
+.tonight-where h3 { font-size: 13px; font-weight: 600; color: var(--muted); }
+.tonight-where ul { display: grid; gap: 4px; list-style: none; padding: 0; margin: 0; }
+.tonight-where li { font: 800 20px/1.2 var(--display); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.tonight-where li span { font: 600 14px/1 var(--body, inherit); }
+@media (prefers-reduced-motion: reduce) { .tonight-card { transition: none; } }
 .big { font: 800 28px/1.05 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .lines { display: grid; gap: 8px; }
 .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 12px 14px; border-radius: 14px; background: var(--surface); }

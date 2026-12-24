@@ -30,6 +30,7 @@ Keep track of the wines you own, the ones you drank and what you thought of them
 - **Expert ratings**: the score a critic or a guide published for a wine (/100 or /20), looked up on the web on request or typed in by hand, always shown with who gave it and a link to the source.
 - **With this dish**: write what you are cooking tonight and get up to three bottles from your own cellar that go with it, the ones at their peak first.
 - **To buy again**: once the last bottle of a wine is gone, mark it; a list gathers these wines with the last price you paid and your score, to open at the wine shop.
+- **What do we open?**: pick a colour and a price not to go over, and a bottle is drawn from your cellar among the ones at their peak, with the rack it sits in; "Another one" draws again.
 - **Several people, one instance**: everyone signs in and has their own cellar, racks, reviews and AI keys.
 - **MCP server**: plug an assistant such as Claude into your cellar, to look things up, add or drink a bottle by talking (see [MCP server](#mcp-server)).
 - **In English or French**, light and dark themes, designed for phones, installable as an app.

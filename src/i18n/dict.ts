@@ -106,6 +106,15 @@ const fr = {
     mark: "À racheter", markHint: "La dernière bouteille est partie.", marked: "Sur ta liste à racheter", seeList: "Voir la liste",
     shortcut: (n: number) => (n > 0 ? `À racheter · ${n}` : "À racheter"),
   },
+  tonight: {
+    title: "On ouvre quoi ?", lead: "Choisis une couleur et un prix à ne pas dépasser : une bouteille de ta cave est tirée parmi celles à leur apogée.",
+    color: "Couleur", anyColor: "Toutes", maxPrice: "Prix à ne pas dépasser (€)", noLimit: "Sans limite",
+    draw: "Tirer une bouteille", drawAgain: "Tirer avec ces choix", another: "Une autre", sheet: "Voir la fiche", open: "Ce soir, on ouvre",
+    where: "Son casier", notStored: "Pas encore rangée dans un casier.", estimated: (p: string) => `Estimée ${p}`,
+    choices: (n: number) => (n > 1 ? `Tirée parmi ${n} vins à leur apogée.` : "C’est le seul vin à son apogée qui correspond."),
+    roundOver: (n: number) => `Les ${n} vins sont passés : on repart pour un tour.`,
+    shortcut: "On ouvre quoi ?",
+  },
   auth: {
     downTitle: "Connexion indisponible", downBody: "Impossible de vérifier qui tu es pour l’instant : le service de connexion ne répond pas. Réessaie dans un moment.", retry: "Réessayer",
     closedTitle: "Cave fermée", closedBody: "Ton compte est bien connecté, mais Winerr ne t’est pas ouvert. Demande l’accès à l’admin.", switchAccount: "Changer de compte",
@@ -119,6 +128,7 @@ const fr = {
     nothingFound: "Rien trouvé sur le web pour ce vin.", badImage: "Image invalide.", quota: "Quota d’IA atteint. Réessaie dans un moment, ou saisis à la main.", identifyFailed: "Identification échouée. Saisis à la main.",
     invalidDish: "Écris le nom d’un plat (120 caractères au plus).", emptyCellar: "Ta cave est vide : ajoute d’abord des bouteilles.",
     noPairing: "Aucune bouteille de ta cave ne va vraiment avec ce plat.", pairingFailed: "L’IA n’a pas répondu. Réessaie dans un moment.", pairingQuota: "Quota d’IA atteint. Réessaie dans un moment.",
+    tonightNone: "Aucune bouteille à son apogée ne correspond. Essaie une autre couleur ou un prix plus haut.",
   } as Record<string, string>,
 };
 
@@ -216,6 +226,15 @@ const en: Dict = {
     mark: "Buy again", markHint: "The last bottle is gone.", marked: "On your list to buy again", seeList: "See the list",
     shortcut: (n) => (n > 0 ? `To buy again · ${n}` : "To buy again"),
   },
+  tonight: {
+    title: "What do we open?", lead: "Pick a colour and a price not to go over: a bottle is drawn from your cellar among the ones at their peak.",
+    color: "Colour", anyColor: "Any", maxPrice: "Price not to go over (€)", noLimit: "No limit",
+    draw: "Draw a bottle", drawAgain: "Draw with these choices", another: "Another one", sheet: "See its page", open: "Tonight we open",
+    where: "Its rack", notStored: "Not placed in a rack yet.", estimated: (p) => `Estimated ${p}`,
+    choices: (n) => (n > 1 ? `Drawn among ${n} wines at their peak.` : "It is the only wine at its peak that fits."),
+    roundOver: (n) => `All ${n} wines have come up: here is a new round.`,
+    shortcut: "What do we open?",
+  },
   auth: {
     downTitle: "Sign-in unavailable", downBody: "We cannot check who you are right now: the sign-in service is not answering. Try again in a moment.", retry: "Try again",
     closedTitle: "Cellar closed", closedBody: "You are signed in, but Winerr is not open to you. Ask the admin for access.", switchAccount: "Switch account",
@@ -229,6 +248,7 @@ const en: Dict = {
     nothingFound: "Nothing found on the web for this wine.", badImage: "Invalid image.", quota: "AI quota reached. Try again in a moment, or type it in.", identifyFailed: "Could not read the label. Type it in.",
     invalidDish: "Write the name of a dish (120 characters at most).", emptyCellar: "Your cellar is empty: add some bottles first.",
     noPairing: "No bottle in your cellar really goes with this dish.", pairingFailed: "The AI did not answer. Try again in a moment.", pairingQuota: "AI quota reached. Try again in a moment.",
+    tonightNone: "No bottle at its peak fits. Try another colour or a higher price.",
   },
 };
 
