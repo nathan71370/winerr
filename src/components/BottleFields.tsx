@@ -29,7 +29,7 @@ export function WineFields({ form, set, producerSlot }: { form: BottleForm; set:
       </div>
       <fieldset>
         <legend>{t.form.color}</legend>
-        <div className="seg">
+        <div className="seg color-seg">
           {Object.keys(t.colors).map((c) => (
             <label key={c}><input type="radio" name="color" value={c} checked={form.color === c} onChange={() => set("color", c)} />{t.colors[c]}</label>
           ))}

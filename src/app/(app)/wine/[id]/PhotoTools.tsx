@@ -10,6 +10,7 @@ import { useT } from "@/i18n/client";
 export function PhotoTools({ wineId, hasImage, canSearch }: { wineId: string; hasImage: boolean; canSearch: boolean }) {
   const t = useT();
   const w = t.wine;
+  const camera = useRef<HTMLInputElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const [busy, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -25,16 +26,19 @@ export function PhotoTools({ wineId, hasImage, canSearch }: { wineId: string; ha
       }
     });
 
+  const onPicked = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const picked = e.target.files?.[0];
+    e.target.value = "";
+    if (picked) run(async () => replaceWinePhotoAction(wineId, await downscaleToBase64(picked, 1000)));
+  };
+
   return (
     <div className="photo-tools">
-      <input
-        ref={file} type="file" accept="image/*" hidden
-        onChange={(e) => {
-          const picked = e.target.files?.[0];
-          e.target.value = "";
-          if (picked) run(async () => replaceWinePhotoAction(wineId, await downscaleToBase64(picked, 1000)));
-        }}
-      />
+      <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={onPicked} />
+      <input ref={file} type="file" accept="image/*" hidden onChange={onPicked} />
+      <button type="button" className="link camera-only" disabled={busy} onClick={() => camera.current?.click()}>
+        {w.photoTake}
+      </button>
       <button type="button" className="link" disabled={busy} onClick={() => file.current?.click()}>
         {hasImage ? w.photoReplace : w.photoAdd}
       </button>

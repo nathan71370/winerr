@@ -39,6 +39,8 @@ export default function AddBottlePage({ ai }: { ai: { canIdentify: boolean; canE
     quantity: "1", volumeMl: "750", purchasePrice: "", purchaseDate: "",
   });
   const set = (k: keyof BottleForm, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const camera = useRef<HTMLInputElement>(null);
+  const library = useRef<HTMLInputElement>(null);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function onSearch(q: string) {
@@ -126,9 +128,17 @@ export default function AddBottlePage({ ai }: { ai: { canIdentify: boolean; canE
           setEnriching(false);
         }
       }
+    } catch {
+      setIdentifyMsg(t.errors.badImage);
     } finally {
       setIdentifying(false);
     }
+  }
+
+  function onPicked(ev: React.ChangeEvent<HTMLInputElement>) {
+    const picked = ev.target.files?.[0];
+    ev.target.value = ""; // the same picture can be picked again
+    onPhoto(picked);
   }
 
   async function onEnrich() {
@@ -160,11 +170,21 @@ export default function AddBottlePage({ ai }: { ai: { canIdentify: boolean; canE
         <TopTools />
       </header>
       {ai.canIdentify && (
-        <label className="drop">
-          {identifying ? t.form.identifying : t.form.photo}
-          <input type="file" accept="image/*" disabled={identifying} onChange={(ev) => onPhoto(ev.target.files?.[0])} />
-          {identifyMsg && <span className="small muted" style={{ fontWeight: 400 }}>{identifyMsg}</span>}
-        </label>
+        <section className="drop" aria-label={t.form.photo} aria-busy={identifying}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a local data URL, nothing to optimise */}
+          {photoB64 && <img className="drop-preview" src={`data:image/jpeg;base64,${photoB64}`} alt="" />}
+          <div className="drop-body">
+            <span aria-live="polite">{identifying ? t.form.identifying : t.form.photo}</span>
+            {/* `capture` opens the back camera straight away on a phone; a computer ignores it, so the button is hidden there. */}
+            <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={onPicked} />
+            <input ref={library} type="file" accept="image/*" hidden onChange={onPicked} />
+            <div className="drop-actions">
+              <button type="button" className="btn camera-only" disabled={identifying} onClick={() => camera.current?.click()}>{t.form.photoTake}</button>
+              <button type="button" className="btn btn-quiet" disabled={identifying} onClick={() => library.current?.click()}>{t.form.photoPick}</button>
+            </div>
+            {identifyMsg && <span className="small muted" style={{ fontWeight: 400 }}>{identifyMsg}</span>}
+          </div>
+        </section>
       )}
       {!ai.canIdentify && !ai.canEnrich && (
         <p className="note"><Link href="/settings" className="link">{t.form.needKeys}</Link> {t.form.needKeysTail}</p>
