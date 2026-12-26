@@ -20,7 +20,7 @@ export async function replaceWinePhotoAction(wineId: string, jpegBase64: string)
   if (typeof jpegBase64 !== "string" || jpegBase64.length < 200 || jpegBase64.length > 4_000_000) return { error: "badImage" };
   const head = Buffer.from(jpegBase64.slice(0, 8), "base64");
   if (head[0] !== 0xff || head[1] !== 0xd8) return { error: "badImage" };
-  await setWineImage(wineId, jpegBase64, "image/jpeg");
+  await setWineImage(wineId, jpegBase64, "image/jpeg", "user");
   return done(wineId);
 }
 

@@ -1,14 +1,16 @@
 // Cellar writes, scoped to a user id the CALLER has already authenticated.
 // Shared by the server actions (session) and the MCP server (token). Not a
 // "use server" module: these functions trust the userId they are given.
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { cellarItems, wines, priceSnapshots, reviews, rebuyWines } from "@/db/schema";
 import { ensureWine, type EnsureWineInput } from "@/catalog/service";
-import { changedWineDetails } from "@/catalog/changes";
+import { changedWineDetails, refreshScope, renamedWine } from "@/catalog/changes";
+import { refreshCorrectedWine } from "@/catalog/refresh";
 import { refreshDrinkWindow } from "@/catalog/drink-window";
 import { refreshWinePrice, hasQuoteKeys } from "@/price/service";
 import { refreshWineImage } from "@/images/fetch";
+import { carryOwnPhoto } from "@/images/store";
 import { reconcileItemPlacements } from "@/cave/reconcile";
 import { getUserAIConfig } from "@/settings/queries";
 import { snapRating } from "@/reviews/rating";
@@ -26,6 +28,20 @@ export type BottleInput = EnsureWineInput & {
 };
 
 const money = (n: number | null | undefined) => (n != null ? String(n) : null);
+
+/**
+ * Fire-and-forget (long-lived Node process, not serverless-safe): estimates
+ * the drink window, refreshes the quote and fetches a bottle photo when the
+ * user has the keys. Never throws, and skips what the wine already has.
+ */
+function lookUpMissing(userId: string, wineId: string, { photo = true } = {}): void {
+  void (async () => {
+    const aiConfig = await getUserAIConfig(userId).catch(() => null);
+    void refreshDrinkWindow(wineId, aiConfig);
+    if (hasQuoteKeys(aiConfig)) void refreshWinePrice(wineId, aiConfig);
+    if (photo) void refreshWineImage(wineId, aiConfig);
+  })();
+}
 
 export async function addBottle(
   userId: string,
@@ -66,16 +82,7 @@ export async function addBottle(
     }
   }
 
-  // Fire-and-forget (long-lived Node process, not serverless-safe): estimate
-  // the drink window, refresh the quote and fetch a bottle photo when the user
-  // has the keys. All
-  // never throw, and both skip work already done (the seed above included).
-  void (async () => {
-    const aiConfig = await getUserAIConfig(userId).catch(() => null);
-    void refreshDrinkWindow(wineId, aiConfig);
-    if (hasQuoteKeys(aiConfig)) void refreshWinePrice(wineId, aiConfig);
-    if (photo) void refreshWineImage(wineId, aiConfig);
-  })();
+  lookUpMissing(userId, wineId, { photo });
 
   return { itemId: item.id, wineId };
 }
@@ -109,14 +116,12 @@ export async function updateBottle(userId: string, itemId: string, patch: Bottle
 
   // ensureWine only fills blanks. Here someone who has the bottle corrects its
   // sheet on purpose, so what they changed replaces the value in place.
-  const corrected = changedWineDetails(current, patch);
-  if (Object.keys(corrected).length > 0) {
-    // The drink window was estimated for the former colour: have it done again.
-    const recolored = corrected.color !== undefined;
-    await db.update(wines)
-      .set({ ...corrected, ...(recolored ? { drinkWindowFetchedAt: null } : {}) })
-      .where(eq(wines.id, wineId));
-    if (recolored) void getUserAIConfig(userId).then((config) => refreshDrinkWindow(wineId, config)).catch(() => {});
+  const moved = wineId !== current.wineId;
+  const sheet = moved ? (await db.select().from(wines).where(eq(wines.id, wineId)).limit(1))[0] : current;
+  const corrected = changedWineDetails(sheet, changedWineDetails(current, patch));
+  const renamed = moved ? {} : await freeName(wineId, current, renamedWine(current, patch));
+  if (Object.keys(corrected).length + Object.keys(renamed).length > 0) {
+    await db.update(wines).set({ ...corrected, ...renamed }).where(eq(wines.id, wineId));
   }
 
   await db.update(cellarItems).set({
@@ -133,7 +138,30 @@ export async function updateBottle(userId: string, itemId: string, patch: Bottle
   }
 
   await reconcileItemPlacements(userId, itemId);
+
+  if (moved) await carryOwnPhoto(current.wineId, wineId);
+  const scope = refreshScope(corrected);
+  await refreshCorrectedWine(wineId, userId, scope);
+  // Another name or vintage is another sheet, often a new one: look up what it lacks.
+  if (moved && scope !== "all") lookUpMissing(userId, wineId);
   return { wineId };
+}
+
+/** The new names, unless another sheet already bears exactly those. */
+async function freeName(
+  wineId: string,
+  current: { producer: string; cuvee: string | null; vintage: number | null },
+  renamed: Partial<{ producer: string; cuvee: string | null }>,
+) {
+  if (Object.keys(renamed).length === 0) return renamed;
+  const next = { ...current, ...renamed };
+  const taken = await db.select({ id: wines.id }).from(wines).where(and(
+    ne(wines.id, wineId),
+    eq(wines.producer, next.producer),
+    next.cuvee === null ? isNull(wines.cuvee) : eq(wines.cuvee, next.cuvee),
+    next.vintage === null ? isNull(wines.vintage) : eq(wines.vintage, next.vintage),
+  )).limit(1);
+  return taken.length > 0 ? {} : renamed;
 }
 
 /** Drinks `count` bottles of a line; at zero the line flips to "drunk". Returns what is left, or null. */

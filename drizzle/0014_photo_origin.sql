@@ -1,0 +1,1 @@
+ALTER TABLE "wine_images" ADD COLUMN "origin" text;

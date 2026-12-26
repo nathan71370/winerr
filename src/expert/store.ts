@@ -29,7 +29,7 @@ export async function deleteExpertRating(wineId: string): Promise<void> {
 export async function fetchExpertRating(wineId: string, config: AIConfig): Promise<boolean> {
   const wine = (await db.select().from(wines).where(eq(wines.id, wineId)).limit(1))[0];
   if (!wine) return false;
-  const found = await lookupExpertRating({ producer: wine.producer, cuvee: wine.cuvee, vintage: wine.vintage }, config);
+  const found = await lookupExpertRating({ producer: wine.producer, cuvee: wine.cuvee, vintage: wine.vintage, color: wine.color }, config);
   if (!found) return false;
   await setExpertRating(wineId, found, "web");
   return true;

@@ -20,8 +20,9 @@ export function refreshDays(): number {
 // Fetch + store a fresh quote for a wine, unless its latest snapshot is still
 // fresh. A failed lookup stores an EMPTY snapshot (estimate null, source
 // "none") so the attempt is timestamped and not retried before the next window.
+// `force` asks again even so: the sheet was corrected, the quote was for another wine.
 // Callers are expected to gate on hasQuoteKeys(config) before calling.
-export async function refreshWinePrice(wineId: string, config: AIConfig): Promise<void> {
+export async function refreshWinePrice(wineId: string, config: AIConfig, { force = false } = {}): Promise<void> {
   try {
     const { desc, eq } = await import("drizzle-orm");
     const { db } = await import("@/db");
@@ -36,9 +37,9 @@ export async function refreshWinePrice(wineId: string, config: AIConfig): Promis
       .where(eq(priceSnapshots.wineId, wineId))
       .orderBy(desc(priceSnapshots.fetchedAt))
       .limit(1))[0];
-    if (!needsRefresh(latest?.fetchedAt ?? null, new Date(), refreshDays())) return;
+    if (!force && !needsRefresh(latest?.fetchedAt ?? null, new Date(), refreshDays())) return;
 
-    const quote = await lookupPrice({ producer: wine.producer, cuvee: wine.cuvee, vintage: wine.vintage }, config);
+    const quote = await lookupPrice({ producer: wine.producer, cuvee: wine.cuvee, vintage: wine.vintage, color: wine.color }, config);
     if (quote) {
       await db.insert(priceSnapshots).values({
         wineId,

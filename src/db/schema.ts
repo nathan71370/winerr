@@ -106,6 +106,9 @@ export const wineImages = pgTable("wine_images", {
   wineId: uuid("wine_id").primaryKey().references(() => wines.id, { onDelete: "cascade" }),
   data: text("data").notNull(),
   mime: text("mime").notNull(),
+  // "web" when a search found it, "user" when someone took or picked it. Null
+  // on the pictures stored before this was recorded.
+  origin: text("origin"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

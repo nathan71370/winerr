@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createTavilySearch } from "@/ai/tavily";
 import { claudeOptions } from "@/ai";
 import { claudePrice } from "@/ai/claude";
+import { colorWord } from "@/catalog/color-word";
 import type { AIConfig } from "@/ai/types";
 
 const looseMoney = z.preprocess((v) => {
@@ -32,7 +33,7 @@ export const priceEstimateSchema = z
 export type PriceQuote = { estimate: number; low: number | null; high: number | null; currency: string; source: string | null };
 
 export async function lookupPrice(
-  wine: { producer: string; cuvee?: string | null; vintage?: number | null },
+  wine: { producer: string; cuvee?: string | null; vintage?: number | null; color?: string | null },
   config: AIConfig,
   fetchFn: typeof fetch = fetch,
 ): Promise<PriceQuote | null> {
@@ -60,7 +61,7 @@ export async function lookupPrice(
 
   try {
     const search = createTavilySearch({ apiKey: tavilyKey, fetchFn });
-    const query = ["prix", wine.producer, wine.cuvee ?? "", wine.vintage ?? "", "vin acheter"]
+    const query = ["prix", wine.producer, wine.cuvee ?? "", wine.vintage ?? "", colorWord(wine.color), "vin acheter"]
       .filter(Boolean)
       .join(" ");
     const results = await search(query, 5);

@@ -27,12 +27,12 @@ export async function addBottleAction(_prev: unknown, formData: FormData) {
   // then a search of our own in the background.
   const web = typeof imageUrl === "string" && imageUrl.length > 0 ? await downloadImage(imageUrl) : null;
   if (web) {
-    await setWineImage(wineId, web.base64, web.mime);
+    await setWineImage(wineId, web.base64, web.mime, "web");
   } else if (
     typeof imageB64 === "string" && imageB64.length > 0 && imageB64.length < 4_000_000 &&
     typeof imageMime === "string" && imageMime.startsWith("image/")
   ) {
-    await setWineImage(wineId, imageB64, imageMime);
+    await setWineImage(wineId, imageB64, imageMime, "user");
   } else {
     const { getUserAIConfig } = await import("@/settings/queries");
     void getUserAIConfig(userId).then((config) => refreshWineImage(wineId, config)).catch(() => {});

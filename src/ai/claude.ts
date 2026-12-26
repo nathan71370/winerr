@@ -2,6 +2,7 @@
 // with its server-side web search — web details, market prices and bottle
 // photos, so no separate search key is needed.
 import Anthropic from "@anthropic-ai/sdk";
+import { colorWord } from "@/catalog/color-word";
 import {
   labelExtractionSchema,
   drinkWindowSchema,
@@ -113,10 +114,11 @@ export function createClaudeProvider(opts: ClaudeOptions): AIProvider {
   };
 }
 
-const label = (w: { producer: string; cuvee?: string | null; vintage?: number | null }) =>
-  [w.producer, w.cuvee, w.vintage].filter(Boolean).join(" ");
+type WineRef = { producer: string; cuvee?: string | null; vintage?: number | null; color?: string | null };
 
-type WineRef = { producer: string; cuvee?: string | null; vintage?: number | null };
+// The colour matters: many estates sell a red and a white under one name.
+const label = (w: WineRef) =>
+  [w.producer, w.cuvee, w.vintage, colorWord(w.color) && `(vin ${colorWord(w.color)})`].filter(Boolean).join(" ");
 
 /** Web details of a wine (region, grapes, drink window, price, pages that show the bottle). */
 export function claudeEnrich(wine: WineRef, opts: ClaudeOptions): Promise<ClaudeAnswer | null> {
@@ -177,7 +179,7 @@ export async function claudePickPhoto(
       type: "text",
       text:
         `Laquelle de ces images montre le mieux une bouteille de ce vin : ${label(wine)} ? ` +
-        "Il faut le bon producteur et la bonne cuvée ; un autre millésime convient. Préfère une bouteille entière, " +
+        "Il faut le bon producteur, la bonne cuvée" + (colorWord(wine.color) ? " et la bonne couleur de vin" : "") + " ; un autre millésime convient. Préfère une bouteille entière, " +
         "seule, sur fond neutre. Champs : index (numéro de l'image, ou null si aucune ne montre ce vin)." + JSON_ONLY,
     },
   ]);

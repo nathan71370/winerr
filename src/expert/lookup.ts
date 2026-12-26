@@ -7,10 +7,11 @@
 import { createTavilySearch } from "@/ai/tavily";
 import { claudeOptions } from "@/ai";
 import { claudeExpertRating } from "@/ai/claude";
+import { colorWord } from "@/catalog/color-word";
 import type { AIConfig } from "@/ai/types";
 import { parseExpertAnswer, searchedSource, textShowsScore, httpUrl, type ExpertRating } from "./rating";
 
-type WineRef = { producer: string; cuvee?: string | null; vintage?: number | null };
+type WineRef = { producer: string; cuvee?: string | null; vintage?: number | null; color?: string | null };
 export type FoundRating = ExpertRating & { sourceUrl: string };
 
 export async function lookupExpertRating(wine: WineRef, config: AIConfig, fetchFn: typeof fetch = fetch): Promise<FoundRating | null> {
@@ -35,14 +36,14 @@ export async function lookupExpertRating(wine: WineRef, config: AIConfig, fetchF
 
   try {
     const search = createTavilySearch({ apiKey: tavilyKey, fetchFn });
-    const query = ["note", wine.producer, wine.cuvee ?? "", wine.vintage ?? "", "Parker Wine Spectator Suckling RVF /100 /20"]
+    const query = ["note", wine.producer, wine.cuvee ?? "", wine.vintage ?? "", colorWord(wine.color), "Parker Wine Spectator Suckling RVF /100 /20"]
       .filter(Boolean)
       .join(" ");
     const results = await search(query, 5);
     if (results.length === 0) return null;
 
     const context = results.map((r, i) => `[${i}] ${r.title}\n${r.url}\n${r.content.slice(0, 1500)}`).join("\n\n");
-    const name = [wine.producer, wine.cuvee, wine.vintage].filter(Boolean).join(" ");
+    const name = [wine.producer, wine.cuvee, wine.vintage, colorWord(wine.color)].filter(Boolean).join(" ");
 
     const res = await fetchFn("https://api.mistral.ai/v1/chat/completions", {
       method: "POST",

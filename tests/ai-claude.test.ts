@@ -89,6 +89,11 @@ describe("claudePickPhoto", () => {
     const content = create.mock.calls[0][0].messages[0].content as { type: string }[];
     expect(content.filter((b) => b.type === "image")).toHaveLength(2);
   });
+  it("asks for the wine's colour", async () => {
+    const { client, create } = fakeClient(reply('{"index": 0}'));
+    await claudePickPhoto({ ...wine, color: "rouge" }, two, { apiKey: "k", client });
+    expect(JSON.stringify(create.mock.calls[0][0].messages[0].content)).toContain("Domaine X Y 2020 (vin rouge)");
+  });
   it("returns null when Claude finds none, or answers out of range", async () => {
     for (const text of ['{"index": null}', '{"index": 7}', '{"index": "1"}']) {
       const { client } = fakeClient(reply(text));
