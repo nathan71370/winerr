@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { Select } from "@azrodorza/inkrr/react";
+import { useState, useTransition } from "react";
 import { projectUnit, boardSize, extent, compartmentPolygon, pointsAttr, CUBE, DEPTH_X, DEPTH_Y } from "@/cave/iso";
 import { compartmentKeys, type Unit } from "@/cave/compartments";
 import { compartmentId, groupContents, type ContentRow } from "@/cave/group";
+import { searchByWords } from "@/cave/search";
 import { placeBottlesAction, unplaceAction } from "@/cave/actions";
 import { useT } from "@/i18n/client";
 
 export type BoardUnit = { id: string; name: string; kind: "grid" | "diamond"; cols: number | null; rows: number | null; gridX: number; gridY: number };
 export type TrayItem = { itemId: string; producer: string; cuvee: string | null; vintage: number | null; color: string | null; unplaced: number };
+
+const trayLabel = (x: TrayItem) => `${x.producer}${x.cuvee ? ` ${x.cuvee}` : ""}${x.vintage ? ` ${x.vintage}` : ""}`;
 
 // Bottle fills are the wines' own colours (content), from globals.css.
 const wineFill = (color: string | null) => (color ? `var(--wine-${color})` : "var(--muted)");
@@ -111,8 +113,8 @@ export function CaveBoard({
           <div className="tray">
             {tray.map((x) => (
               <span key={x.itemId} className="fact">
-                <span className="dot" data-color={x.color ?? undefined} style={{ width: 10, height: 10, borderRadius: "50%" }} />
-                {x.producer}{x.cuvee ? ` ${x.cuvee}` : ""}{x.vintage ? ` ${x.vintage}` : ""} <b className="num">×{x.unplaced}</b>
+                <span className="dot" data-color={x.color ?? undefined} style={{ flex: "none", width: 10, height: 10, borderRadius: "50%" }} />
+                {trayLabel(x)} <b className="num">×{x.unplaced}</b>
               </span>
             ))}
           </div>
@@ -131,14 +133,23 @@ function CompartmentPanel({
 }) {
   const t = useT();
   const placeable = tray.filter((x) => x.unplaced > 0);
-  // The wine to put here: the first of the list until one is picked, and again once the picked one is all placed.
-  const [picked, setPicked] = useState("");
-  const wine = placeable.some((x) => x.itemId === picked) ? picked : placeable[0]?.itemId ?? "";
+  const [query, setQuery] = useState("");
+  const [busy, start] = useTransition();
+  const found = searchByWords(placeable, query, (x) => `${trayLabel(x)} ${x.color ? t.colors[x.color] ?? "" : ""}`);
+
+  function put(x: TrayItem, quantity: number) {
+    const data = new FormData();
+    data.set("cellarItemId", x.itemId);
+    data.set("unitId", unitId);
+    data.set("compartment", compartment);
+    data.set("quantity", String(quantity));
+    start(() => placeBottlesAction(data));
+  }
   return (
     <>
       {/* phones only (CSS): dims the board behind the bottom sheet, tap to close */}
       <button type="button" className="panel-scrim" onClick={onClose} aria-label={t.racks.close} />
-      <section className="surface-block panel" role="dialog" aria-label={`${unitName} · ${compartment}`} style={{ display: "grid", gap: 12 }}>
+      <section className="surface-block panel" data-storing={placeable.length > 0} role="dialog" aria-label={`${unitName} · ${compartment}`}>
         <div className="row-between">
           <h3 style={{ margin: 0, fontSize: 18 }}>{unitName} · {compartment}</h3>
           <button type="button" onClick={onClose} className="link">{t.racks.close}</button>
@@ -159,16 +170,25 @@ function CompartmentPanel({
         )}
 
         {placeable.length > 0 && (
-          <form action={placeBottlesAction} className="inline">
-            <input type="hidden" name="unitId" value={unitId} />
-            <input type="hidden" name="compartment" value={compartment} />
-            <label style={{ flex: "1 1 200px", minWidth: 0 }}>
-              <span className="sr">{t.nav.list}</span>
-              <Select name="cellarItemId" value={wine} onChange={setPicked} options={placeable.map((x) => ({ value: x.itemId, label: `${x.producer}${x.cuvee ? ` ${x.cuvee}` : ""}${x.vintage ? ` ${x.vintage}` : ""} (×${x.unplaced})` }))} />
-            </label>
-            <input name="quantity" type="number" min={1} defaultValue={1} className="field qty" aria-label={t.form.quantity} />
-            <button className="btn btn-sm">{t.racks.putHere}</button>
-          </form>
+          <>
+            <input
+              type="search" className="search" value={query} onChange={(e) => setQuery(e.target.value)}
+              placeholder={t.racks.search} aria-label={t.racks.search} autoComplete="off" enterKeyHint="search"
+            />
+            <ul className="store-list" aria-busy={busy}>
+              {found.map((x) => (
+                <li key={x.itemId}>
+                  <span className="dot" data-color={x.color ?? undefined} />
+                  <span className="store-name">{trayLabel(x)} <b className="num">×{x.unplaced}</b></span>
+                  <button type="button" className="btn btn-sm" disabled={busy} onClick={() => put(x, 1)} aria-label={t.racks.putOne(trayLabel(x))}>+1</button>
+                  {x.unplaced > 1 && (
+                    <button type="button" className="btn btn-sm btn-quiet" disabled={busy} onClick={() => put(x, x.unplaced)} aria-label={t.racks.putAllOf(trayLabel(x), x.unplaced)}>{t.racks.putAll(x.unplaced)}</button>
+                  )}
+                </li>
+              ))}
+              {found.length === 0 && <li className="small muted">{t.racks.noMatch}</li>}
+            </ul>
+          </>
         )}
       </section>
     </>
