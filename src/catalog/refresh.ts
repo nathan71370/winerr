@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { wines } from "@/db/schema";
 import { refreshDrinkWindow } from "@/catalog/drink-window";
-import { deleteExpertRating, fetchExpertRating, getExpertRating } from "@/expert/store";
+import { deleteExpertRating, getExpertRating, markExpertSearched, refreshExpertRating } from "@/expert/store";
 import { refreshWineImage } from "@/images/fetch";
 import { dropOutdatedPhoto } from "@/images/store";
 import { hasQuoteKeys, refreshWinePrice } from "@/price/service";
@@ -22,8 +22,10 @@ export async function refreshCorrectedWine(wineId: string, userId: string, scope
 
   const everything = scope === "all";
   const photo = everything ? await dropOutdatedPhoto(wineId) : "user";
-  const rescore = everything && (await getExpertRating(wineId))?.origin === "web";
-  if (rescore) await deleteExpertRating(wineId);
+  if (everything) {
+    if ((await getExpertRating(wineId))?.origin === "web") await deleteExpertRating(wineId);
+    await markExpertSearched(wineId, null);
+  }
 
   void (async () => {
     const config = await getUserAIConfig(userId);
@@ -31,6 +33,6 @@ export async function refreshCorrectedWine(wineId: string, userId: string, scope
     if (!everything || !hasQuoteKeys(config)) return;
     void refreshWinePrice(wineId, config, { force: true });
     if (photo !== "user") void refreshWineImage(wineId, config, { replace: photo === "unknown" });
-    if (rescore) await fetchExpertRating(wineId, config);
+    void refreshExpertRating(wineId, config);
   })().catch((e) => console.error("[refresh] after a correction failed", e));
 }

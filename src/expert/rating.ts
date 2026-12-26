@@ -6,7 +6,7 @@ import { z } from "zod";
 export const SCALES = [100, 20] as const;
 export type Scale = (typeof SCALES)[number];
 
-export type ExpertRating = { score: number; scale: Scale; critic: string; sourceUrl: string | null };
+export type ExpertRating = { score: number; scale: Scale; critic: string; sourceUrl: string | null; vintage: number | null };
 
 const looseNumber = z.preprocess((v) => {
   if (v == null || v === "") return null;
@@ -43,7 +43,7 @@ export function httpUrl(raw: unknown): string | null {
 }
 
 /** Score, scale and critic out of a model's JSON, or null when anything is missing or absurd. */
-export function parseExpertAnswer(json: unknown): Omit<ExpertRating, "sourceUrl"> | null {
+export function parseExpertAnswer(json: unknown): Omit<ExpertRating, "sourceUrl" | "vintage"> | null {
   const parsed = expertAnswerSchema.safeParse(json);
   if (!parsed.success) return null;
   const { score, scale, critic } = parsed.data;
@@ -51,6 +51,15 @@ export function parseExpertAnswer(json: unknown): Omit<ExpertRating, "sourceUrl"
   if (!saneScore(score, scale)) return null;
   return { score: Math.round(score * 10) / 10, scale, critic: critic.slice(0, 80) };
 }
+
+/** A vintage out of loose text ("2019", 2019), or null when it is not a plausible year. */
+export function parseVintage(raw: unknown): number | null {
+  const year = typeof raw === "number" ? raw : typeof raw === "string" && /^\s*\d{4}\s*$/.test(raw) ? Number(raw) : NaN;
+  return Number.isInteger(year) && year >= 1800 && year <= new Date().getFullYear() ? year : null;
+}
+
+/** The year to show beside a score given to another vintage than the wine's; null when there is nothing to say. */
+export const otherVintage = (rated: number | null, wine: number | null): number | null => (rated !== null && rated !== wine ? rated : null);
 
 /** True when the text really shows this score ("92", "16,5", "16.5"), not as part of a longer number. */
 export function textShowsScore(text: string, score: number): boolean {
@@ -89,11 +98,13 @@ export function formatScore(score: number, scale: number, locale: string): strin
 }
 
 /** What the manual form sends, checked. */
-export function parseManualRating(input: { score: unknown; scale: unknown; critic: unknown; url: unknown }): ExpertRating | null {
+export function parseManualRating(input: { score: unknown; scale: unknown; critic: unknown; url: unknown; vintage?: unknown }): ExpertRating | null {
   const rating = parseExpertAnswer(input);
   if (!rating) return null;
   const given = typeof input.url === "string" && input.url.trim() !== "";
   const sourceUrl = httpUrl(input.url);
   if (given && !sourceUrl) return null;
-  return { ...rating, sourceUrl };
+  const vintage = parseVintage(input.vintage);
+  if (typeof input.vintage === "string" && input.vintage.trim() !== "" && vintage === null) return null;
+  return { ...rating, sourceUrl, vintage };
 }

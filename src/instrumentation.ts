@@ -25,5 +25,7 @@ export async function register() {
 
     const { startPriceScheduler } = await import("@/price/scheduler");
     startPriceScheduler();
+    const { startExpertScheduler } = await import("@/expert/scheduler");
+    startExpertScheduler();
   }
 }

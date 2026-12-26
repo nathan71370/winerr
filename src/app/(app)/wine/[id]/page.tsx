@@ -114,7 +114,8 @@ export default async function WinePage({ params }: { params: Promise<{ id: strin
         {(expert || bottles.length > 0) && (
           <ExpertRating
             wineId={wine.id}
-            rating={expert && { score: expert.score, scale: expert.scale, critic: expert.critic, sourceUrl: expert.sourceUrl, origin: expert.origin, on: date(expert.fetchedAt) }}
+            rating={expert && { score: expert.score, scale: expert.scale, critic: expert.critic, sourceUrl: expert.sourceUrl, vintage: expert.vintage, origin: expert.origin, on: date(expert.fetchedAt) }}
+            wineVintage={wine.vintage}
             canEdit={bottles.length > 0}
             canSearch={canQuote}
           />

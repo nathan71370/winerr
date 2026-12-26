@@ -11,6 +11,7 @@ import { refreshDrinkWindow } from "@/catalog/drink-window";
 import { refreshWinePrice, hasQuoteKeys } from "@/price/service";
 import { refreshWineImage } from "@/images/fetch";
 import { carryOwnPhoto } from "@/images/store";
+import { refreshExpertRating } from "@/expert/store";
 import { reconcileItemPlacements } from "@/cave/reconcile";
 import { getUserAIConfig } from "@/settings/queries";
 import { snapRating } from "@/reviews/rating";
@@ -31,8 +32,8 @@ const money = (n: number | null | undefined) => (n != null ? String(n) : null);
 
 /**
  * Fire-and-forget (long-lived Node process, not serverless-safe): estimates
- * the drink window, refreshes the quote and fetches a bottle photo when the
- * user has the keys. Never throws, and skips what the wine already has.
+ * the drink window, refreshes the quote, fetches a bottle photo and looks for
+ * a critic's score when the user has the keys. Never throws, and skips what the wine already has.
  */
 function lookUpMissing(userId: string, wineId: string, { photo = true } = {}): void {
   void (async () => {
@@ -40,6 +41,7 @@ function lookUpMissing(userId: string, wineId: string, { photo = true } = {}): v
     void refreshDrinkWindow(wineId, aiConfig);
     if (hasQuoteKeys(aiConfig)) void refreshWinePrice(wineId, aiConfig);
     if (photo) void refreshWineImage(wineId, aiConfig);
+    void refreshExpertRating(wineId, aiConfig);
   })();
 }
 

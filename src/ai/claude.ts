@@ -152,9 +152,9 @@ export function claudeExpertRating(wine: WineRef, opts: ClaudeOptions): Promise<
     opts,
     `Cherche sur le web une note publiée par un critique ou un guide de vin reconnu (Wine Spectator, ` +
       `Robert Parker / Wine Advocate, James Suckling, Decanter, Jancis Robinson, Vinous, La RVF, Bettane+Desseauve…) ` +
-      `pour ce vin : ${label(wine)}` + (wine.vintage ? ", ce millésime précis et pas un autre. " : ". ") +
+      `pour ce vin : ${label(wine)}` + (wine.vintage ? `. Cherche d'abord le millésime ${wine.vintage} ; si aucun critique ne l'a noté, prends la note d'un autre millésime du même vin, le plus proche. ` : ". ") +
       "La fiche d'un caviste qui cite la note d'un critique convient comme source ; les avis de clients et les notes sur 5 ne comptent pas. " +
-      "Champs : score (nombre), scale (100 ou 20), critic (nom du critique ou du guide), " +
+      "Champs : score (nombre), scale (100 ou 20), critic (nom du critique ou du guide), vintage (année du millésime noté), " +
       "url (URL de la page trouvée où cette note est écrite). " +
       "N'invente rien : si tu ne trouves aucune note publiée pour ce vin, mets null partout." + JSON_ONLY,
     { search: true, effort: "low" },

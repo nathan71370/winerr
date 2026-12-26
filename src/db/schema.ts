@@ -34,6 +34,9 @@ export const wines = pgTable("wines", {
   // Set once the photo question is settled for this wine (found, searched in
   // vain, or removed by hand): the background search then leaves it alone.
   photoSearchedAt: timestamp("photo_searched_at"),
+  // Last search for a critic's score, found or not: the background search
+  // leaves the wine alone until it is old enough (src/expert/staleness.ts).
+  expertSearchedAt: timestamp("expert_searched_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (t) => ({
   uniqWine: unique("uniq_wine").on(t.producer, t.cuvee, t.vintage).nullsNotDistinct(),
@@ -120,6 +123,8 @@ export const expertRatings = pgTable("expert_ratings", {
   score: numeric("score", { precision: 4, scale: 1 }).notNull(),
   scale: integer("scale").notNull(),
   critic: text("critic").notNull(),
+  // The vintage the score was given to, when it may differ from the wine's.
+  vintage: integer("vintage"),
   sourceUrl: text("source_url"),
   origin: text("origin").notNull(),
   fetchedAt: timestamp("fetched_at").notNull().defaultNow(),

@@ -3,10 +3,10 @@
 import { useState, useTransition } from "react";
 import { Select } from "@azrodorza/inkrr/react";
 import { removeExpertRatingAction, saveExpertRatingAction, searchExpertRatingAction } from "@/expert/actions";
-import { SCALES, formatScore } from "@/expert/rating";
+import { SCALES, formatScore, otherVintage } from "@/expert/rating";
 import { useT } from "@/i18n/client";
 
-type Shown = { score: number; scale: number; critic: string; sourceUrl: string | null; origin: "web" | "manual"; on: string };
+type Shown = { score: number; scale: number; critic: string; sourceUrl: string | null; vintage: number | null; origin: "web" | "manual"; on: string };
 
 const hostOf = (url: string) => {
   try {
@@ -19,12 +19,13 @@ const hostOf = (url: string) => {
 // The score a critic or a guide published for this wine, always with who gave
 // it and a link to the page when there is one. It can be looked up on the web
 // (with the account's keys), typed in by hand, corrected or removed.
-export function ExpertRating({ wineId, rating, canEdit, canSearch }: { wineId: string; rating: Shown | null; canEdit: boolean; canSearch: boolean }) {
+export function ExpertRating({ wineId, rating, wineVintage, canEdit, canSearch }: { wineId: string; rating: Shown | null; wineVintage: number | null; canEdit: boolean; canSearch: boolean }) {
   const t = useT();
   const w = t.wine;
   const [busy, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const otherYear = rating && otherVintage(rating.vintage, wineVintage);
 
   const run = (work: () => Promise<{ ok: true } | { error: string }>, after?: () => void) =>
     start(async () => {
@@ -44,6 +45,7 @@ export function ExpertRating({ wineId, rating, canEdit, canSearch }: { wineId: s
       {rating ? (
         <>
           <p className="big">{formatScore(rating.score, rating.scale, t.locale)}</p>
+          {otherYear && <p className="small" style={{ marginTop: 8 }}>{w.expertOtherVintage(otherYear)}</p>}
           <p className="small" style={{ marginTop: 8 }}>
             <b>{rating.critic}</b>
             <span className="muted">
@@ -83,7 +85,7 @@ export function ExpertRating({ wineId, rating, canEdit, canSearch }: { wineId: s
             e.preventDefault();
             const f = new FormData(e.currentTarget);
             const get = (k: string) => String(f.get(k) ?? "");
-            run(() => saveExpertRatingAction(wineId, { score: get("score"), scale: get("scale"), critic: get("critic"), url: get("url") }), () => setEditing(false));
+            run(() => saveExpertRatingAction(wineId, { score: get("score"), scale: get("scale"), critic: get("critic"), url: get("url"), vintage: get("vintage") }), () => setEditing(false));
           }}
         >
           <div className="expert-score">
@@ -99,6 +101,10 @@ export function ExpertRating({ wineId, rating, canEdit, canSearch }: { wineId: s
           <label>
             <span>{w.expertCritic}</span>
             <input name="critic" className="field" required maxLength={80} defaultValue={rating?.critic ?? ""} placeholder="Wine Spectator, La RVF…" />
+          </label>
+          <label>
+            <span>{w.expertVintage}</span>
+            <input name="vintage" className="field" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} defaultValue={rating?.vintage ?? wineVintage ?? ""} />
           </label>
           <label>
             <span>{w.expertUrl}</span>

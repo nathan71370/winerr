@@ -100,7 +100,7 @@ export function createMcpServer(userId: string, onWrite: () => void = () => {}):
 
   server.registerTool("get_wine", {
     title: "Read one wine",
-    description: "Everything about one wine: its catalogue sheet, the user's bottle lines of it, and their review (score, tasting note, date), and the rating a critic or a guide published for it when one is known (expertRating: score, scale, critic, source).",
+    description: "Everything about one wine: its catalogue sheet, the user's bottle lines of it, and their review (score, tasting note, date), and the rating a critic or a guide published for it when one is known (expertRating: score, scale, critic, source, and the vintage it was given to, which may not be this one).",
     inputSchema: { wineId },
     annotations: { readOnlyHint: true },
   }, async (a) => {
