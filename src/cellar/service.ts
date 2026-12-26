@@ -5,6 +5,7 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { cellarItems, wines, priceSnapshots, reviews, rebuyWines } from "@/db/schema";
 import { ensureWine, type EnsureWineInput } from "@/catalog/service";
+import { changedWineDetails } from "@/catalog/changes";
 import { refreshDrinkWindow } from "@/catalog/drink-window";
 import { refreshWinePrice, hasQuoteKeys } from "@/price/service";
 import { refreshWineImage } from "@/images/fetch";
@@ -105,6 +106,18 @@ export async function updateBottle(userId: string, itemId: string, patch: Bottle
     grapes: pick("grapes"),
     lwinCode: pick("lwinCode"),
   });
+
+  // ensureWine only fills blanks. Here someone who has the bottle corrects its
+  // sheet on purpose, so what they changed replaces the value in place.
+  const corrected = changedWineDetails(current, patch);
+  if (Object.keys(corrected).length > 0) {
+    // The drink window was estimated for the former colour: have it done again.
+    const recolored = corrected.color !== undefined;
+    await db.update(wines)
+      .set({ ...corrected, ...(recolored ? { drinkWindowFetchedAt: null } : {}) })
+      .where(eq(wines.id, wineId));
+    if (recolored) void getUserAIConfig(userId).then((config) => refreshDrinkWindow(wineId, config)).catch(() => {});
+  }
 
   await db.update(cellarItems).set({
     wineId,
