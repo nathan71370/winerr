@@ -28,7 +28,7 @@ describe("askClaude", () => {
     const answer = await askClaude({ apiKey: "k", client }, "q");
     expect(answer).toEqual({ json: { from: 2026, to: 2032 }, urls: [] });
     const body = create.mock.calls[0][0];
-    expect(body.model).toBe("claude-opus-5-5");
+    expect(body.model).toBe("claude-opus-5-6");
     expect(body.tools).toBeUndefined();
   });
 

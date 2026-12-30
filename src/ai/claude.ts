@@ -10,7 +10,7 @@ import {
   type WineForWindow,
 } from "./types";
 
-const DEFAULT_MODEL = "claude-opus-5-5";
+const DEFAULT_MODEL = "claude-opus-5-6";
 const MAX_RESUMES = 3;
 
 /** The part of the SDK client used here; tests pass a fake. */

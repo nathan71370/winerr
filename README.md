@@ -120,7 +120,7 @@ Reading a label from a photo, filling in details from the web, drink windows and
 
 | Provider | Cost | What it covers |
 | --- | --- | --- |
-| **Claude** ([Claude Console](https://platform.claude.com)) | Paid, the most accurate | Everything, with one key: Claude searches the web itself. A lookup costs a few cents on the default model, `claude-opus-5-5` |
+| **Claude** ([Claude Console](https://platform.claude.com)) | Paid, the most accurate | Everything, with one key: Claude searches the web itself. A lookup costs a few cents on the default model, `claude-opus-5-6` |
 | **Mistral** ([console.mistral.ai](https://console.mistral.ai)) | Free, no card | Labels and drink windows. Web details and market prices need a Tavily key as well |
 | **Gemini** ([Google AI Studio](https://aistudio.google.com)) | Free tier not available to apps served from the EU | Same as Mistral |
 | **Tavily** ([tavily.com](https://tavily.com)) | Free, no card | Web search for Mistral and Gemini, and bottle photos for every provider |
