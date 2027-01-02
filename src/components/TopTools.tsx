@@ -1,16 +1,24 @@
 "use client";
 
-import { useMemo } from "react";
+import { createContext, useContext, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { createTheme, type LangStore } from "@azrodorza/inkrr";
-import { LangToggle, ThemeToggle } from "@azrodorza/inkrr/react";
+import { HomeLink, LangToggle, ThemeToggle } from "@azrodorza/inkrr/react";
 import { LANG_COOKIE } from "@/i18n/dict";
 import { useLang } from "@/i18n/client";
 
 const theme = createTheme("winerr");
 
-/** Header tools: language and light/dark. */
+const HomeUrl = createContext<string | null>(null);
+
+/** Hands the server's `HOME_URL` to the header tools of the pages below. */
+export function HomeUrlProvider({ href, children }: { href: string | null; children: React.ReactNode }) {
+  return <HomeUrl.Provider value={href}>{children}</HomeUrl.Provider>;
+}
+
+/** Header tools: home (when the server has a `HOME_URL`), language and light/dark. */
 export function TopTools() {
+  const homeHref = useContext(HomeUrl);
   const lang = useLang();
   const router = useRouter();
   // The language lives in a cookie so the server renders in it: switching
@@ -25,6 +33,7 @@ export function TopTools() {
   }), [lang, router]);
   return (
     <div className="top-tools">
+      {homeHref && <HomeLink href={homeHref} lang={lang} />}
       <LangToggle lang={store} />
       <ThemeToggle theme={theme} lang={lang} />
     </div>

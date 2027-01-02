@@ -25,6 +25,9 @@ services:
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?set OIDC_CLIENT_SECRET}
       OIDC_SCOPES: ${OIDC_SCOPES:-openid profile email}
       OIDC_ALLOWED_GROUPS: ${OIDC_ALLOWED_GROUPS:-}
+      # Optional: address of a start page listing your apps, for a home button
+      # in the header.
+      HOME_URL: ${HOME_URL:-}
       # Optional: pin a model for the whole instance, and how often market
       # prices are estimated again (days).
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}

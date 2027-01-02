@@ -100,6 +100,7 @@ Everything goes in `.env` (template: [`.env.example`](.env.example)).
 | `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` | `winerr` / required | This app's client there |
 | `OIDC_SCOPES` | `openid profile email` | Scopes asked for |
 | `OIDC_ALLOWED_GROUPS` | everyone | Comma-separated groups allowed in, when the provider does not already restrict the client |
+| `HOME_URL` | — | Address of a start page listing your apps: a home button in the header leads there. No button without it |
 | `WINERR_HOST` | — | Host name served, with `compose.traefik.yaml` |
 | `WINERR_PORT` / `POSTGRES_PORT` | `3000` / `5432` | Ports published on the host (the database on localhost only) |
 | `PRICE_REFRESH_DAYS` | `30` | Age after which a market price is estimated again |

@@ -20,6 +20,10 @@ export async function register() {
       oidc();
     }
 
+    // Throws on a HOME_URL that is not an http(s) address.
+    const { homeUrl } = await import("@/home-url");
+    homeUrl();
+
     const { runMigrations } = await import("@/db/migrate");
     await runMigrations();
 

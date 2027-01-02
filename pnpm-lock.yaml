@@ -193,8 +193,8 @@ importers:
         specifier: ^1.25.0
         version: 1.25.0(zod@4.6.7)
       '@azrodorza/inkrr':
-        specifier: ^0.6.1
-        version: 0.6.1(react@19.3.1)
+        specifier: ^0.7.0
+        version: 0.7.0(react@19.3.1)
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.3
         version: 1.32.3(supports-color@7.2.0)(zod@4.6.7)
@@ -265,8 +265,8 @@ packages:
       zod:
         optional: true
 
-  '@azrodorza/inkrr@0.6.1':
-    resolution: {integrity: sha512-dTlK5KDvnhJyd6wTyafLKAH0a0W4oU/LktH/12Uj3Y+ROYacS3I5PccrNnVkQvhSrdYB587WutxNCKdk9L8ftw==}
+  '@azrodorza/inkrr@0.7.0':
+    resolution: {integrity: sha512-lhqzII/10r4Pe5UO69MSzyF04X6Se6weqoDOyQ/9+Oz+GQmzT2gH62y9VUFgRACsruY0H2FUrZstwBzPwg4WYw==}
     engines: {node: '>=22'}
     peerDependencies:
       react: '>=19'
@@ -715,8 +715,8 @@ packages:
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@fontsource-variable/bricolage-grotesque@5.3.1':
-    resolution: {integrity: sha512-fa9c5GsthD47je1Lx62e/n5/fFnVwnpi5pzVgWGeCwhuNuJF6Bcw8Uoocj+QdJwxeER1QyiOF4rMlc4kuEGVhQ==}
+  '@fontsource-variable/bricolage-grotesque@5.3.2':
+    resolution: {integrity: sha512-Q4zdPkiFwxUc4xSvYU5fUrmBErcyiB/Il1ovE91Esz5GG/IzVHRK5GJsYmc/TINqlWnoM8UVqJkpjP7x2awYIQ==}
 
   '@fontsource-variable/figtree@5.3.1':
     resolution: {integrity: sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw==}
@@ -3209,9 +3209,9 @@ snapshots:
     optionalDependencies:
       zod: 4.6.7
 
-  '@azrodorza/inkrr@0.6.1(react@19.3.1)':
+  '@azrodorza/inkrr@0.7.0(react@19.3.1)':
     dependencies:
-      '@fontsource-variable/bricolage-grotesque': 5.3.1
+      '@fontsource-variable/bricolage-grotesque': 5.3.2
       '@fontsource-variable/figtree': 5.3.1
     optionalDependencies:
       react: 19.3.1
@@ -3542,7 +3542,7 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
-  '@fontsource-variable/bricolage-grotesque@5.3.1': {}
+  '@fontsource-variable/bricolage-grotesque@5.3.2': {}
 
   '@fontsource-variable/figtree@5.3.1': {}
 
